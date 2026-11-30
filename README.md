@@ -18,7 +18,7 @@ In Android Studio: **Build > Generate Signed App Bundle / APK > Android App Bund
 - Bump `versionCode` / `versionName` in `android/app/build.gradle` for every upload.
 - `npm run build:web -- --simulated` keeps the prototype ads (testing only, never upload).
 - Listing text, console answers and graphics: see `store/`.
-- Before publishing: add your contact email to `privacy-policy.html` and host it (e.g. GitHub Pages).
+- Before publishing: host `privacy-policy.html` (e.g. GitHub Pages).
 
 ## Adding real ads / purchases later
 Wire AdMob (rewarded + interstitial) and Google Play Billing, then set `MONETIZATION_MODE` handling accordingly, update the Data safety form and privacy policy.

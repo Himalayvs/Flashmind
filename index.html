@@ -516,6 +516,10 @@
       display: flex;
     }
 
+    .timer-bar-wrap.stopped {
+      visibility: hidden;
+    }
+
     .timer-bar-track {
       flex: 1;
       height: 7px;
@@ -1583,7 +1587,7 @@
       <div class="setting-row">
         <div class="setting-info">
           <span class="setting-name">Timed Challenge</span>
-          <span class="setting-desc">Beat the countdown timer each round</span>
+          <span class="setting-desc">Memorize before the countdown ends (stops when you tap 1)</span>
         </div>
         <label class="switch">
           <input type="checkbox" id="toggle-timer" />
@@ -2051,7 +2055,7 @@
           if (!state.timerMode) {
             stopRoundTimer();
             el.timerBarWrap.classList.remove('active');
-          } else if (!state.isLocked) {
+          } else if (!state.isLocked && !state.isConcealed) {
             startRoundTimer();
             if (el.settingsModal.classList.contains('active')) {
               pauseRoundTimer();
@@ -2168,8 +2172,9 @@
          ROUND COUNTDOWN TIMER (TIMED MODE)
          ========================================= */
       function getRoundTimeMs(level) {
-        // Dynamic countdown: 2.0s base + 1.0s per number (e.g., 4 nums = 6.0s, 8 nums = 10.0s)
-        return (2.0 + level * 1.0) * 1000;
+        // Memorize-phase countdown: 3.0s base + 1.0s per number (4 numbers = 7s, 8 numbers = 11s).
+        // The timer stops the moment the player taps 1.
+        return (3.0 + level * 1.0) * 1000;
       }
 
       function updateTimerVisuals() {
@@ -2240,6 +2245,7 @@
         state.timerRemainingMs = state.timerDurationMs;
         state.timerLastTick = performance.now();
         el.timerBarWrap.classList.add('active');
+        el.timerBarWrap.classList.remove('stopped');
         updateTimerVisuals();
         state.timerRafId = requestAnimationFrame(tickRoundTimer);
       }
@@ -2383,6 +2389,8 @@
           // After tapping 1, conceal all remaining numbers
           if (state.nextExpected === 1 && state.level > 1) {
             concealRemainingTiles();
+            stopRoundTimer();
+            el.timerBarWrap.classList.add('stopped');
             el.gameStatus.textContent = 'Tap remaining tiles in ascending order';
           }
 

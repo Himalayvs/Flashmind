@@ -23,7 +23,7 @@ FlashMind is a game for fun and casual brain training, not a medical or IQ test.
 
 ## Console answers
 - **Category:** Games > Puzzle (or Educational/Trivia). **Tags:** memory, brain training, puzzle.
-- **Privacy policy URL:** host `privacy-policy.html` (GitHub Pages), then paste its URL. Add your contact email to it first.
+- **Privacy policy URL:** host `privacy-policy.html` (GitHub Pages), then paste its URL. Contact email is already set in it.
 - **Data safety:** No data collected, no data shared. (Re-answer if you add AdMob.)
 - **Ads:** "Contains ads" = No for the release build (MONETIZATION_MODE 'off').
 - **In-app purchases:** None in the release build.
