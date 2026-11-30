@@ -1140,6 +1140,149 @@
       opacity: 0.55;
       cursor: not-allowed;
     }
+
+    /* =========================================
+       ECONOMY, HINTS, SHEETS, THEMES (v2)
+       ========================================= */
+    .ico { display: inline-flex; align-items: center; justify-content: center; }
+    .ico svg { width: 1.15em; height: 1.15em; display: block; }
+
+    .coin-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 34px; padding: 0 11px; border-radius: 999px;
+      border: 1.5px solid #FCD34D; background: var(--gold-soft); color: #92400E;
+      font-family: inherit; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+      box-shadow: 0 2px 0 #FDE68A; white-space: nowrap;
+    }
+    .coin-chip:active { transform: translateY(2px); box-shadow: none; }
+    .coin-chip.pop { animation: pop 0.35s ease; }
+    @keyframes pop { 50% { transform: scale(1.18); } }
+    .hud .coin-chip { height: 32px; padding: 0 9px; }
+
+    .player-row { width: 100%; display: flex; align-items: center; gap: 10px; }
+    .player-lv { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .lv-badge {
+      font-weight: 800; font-size: 0.78rem; color: var(--accent-dark);
+      background: var(--accent-soft); border: 1.5px solid var(--border);
+      padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .xp-track { flex: 1; height: 8px; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .xp-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.4s ease; }
+
+    .action-row { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .action-btn {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 9px 4px; border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      background: var(--surface); color: var(--text-secondary);
+      font-family: inherit; font-size: 0.68rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 2px 0 var(--border);
+    }
+    .action-btn .ico svg { width: 20px; height: 20px; }
+    .action-btn:active { transform: translateY(2px); box-shadow: none; }
+    .action-btn .dot {
+      position: absolute; top: 5px; right: 9px; width: 9px; height: 9px; border-radius: 50%;
+      background: var(--danger); display: none; border: 2px solid var(--surface); box-sizing: content-box;
+    }
+    .action-btn .dot.on { display: block; }
+    .action-btn.done { color: var(--success-dark); }
+
+    .hint-bar { display: flex; gap: 8px; flex-shrink: 0; }
+    .hint-btn {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 8px; border-radius: var(--radius-md); border: 1.5px solid var(--border-strong);
+      background: var(--surface); color: var(--text-primary);
+      font-family: inherit; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+      box-shadow: 0 3px 0 var(--border);
+    }
+    .hint-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+    .hint-btn small { font-weight: 600; color: var(--text-muted); font-size: 0.66rem; }
+    .hint-count {
+      min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+      background: var(--accent); color: #fff; font-size: 0.72rem;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .hint-count.empty { background: var(--success); }
+
+    .tile.peek {
+      background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent);
+      box-shadow: 0 4px 0 var(--accent); animation: pop 0.3s ease;
+    }
+
+    .toast {
+      position: fixed; left: 50%; top: 64px; transform: translate(-50%, -12px);
+      background: #0F172A; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-weight: 700; font-size: 0.84rem; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; z-index: 80; max-width: 88vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .sheet-card { max-height: 86dvh; overflow-y: auto; }
+    .sheet-balance {
+      display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #92400E;
+      background: var(--gold-soft); padding: 8px 12px; border-radius: var(--radius-md); align-self: flex-start;
+    }
+    .sheet-section { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-top: 4px; }
+    .sheet-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--surface-subtle); border-radius: var(--radius-md); }
+    .si-ico {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--surface); border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center; color: var(--accent); flex-shrink: 0;
+    }
+    .si-ico .ico svg { width: 20px; height: 20px; }
+    .si-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .si-name { font-size: 0.9rem; font-weight: 800; color: var(--text-primary); }
+    .si-desc { font-size: 0.74rem; color: var(--text-secondary); font-weight: 500; }
+    .btn-sm { width: auto; padding: 9px 13px; font-size: 0.82rem; border-radius: var(--radius-sm); white-space: nowrap; }
+    .btn-sm.btn-primary { box-shadow: 0 3px 0 var(--accent-dark); }
+    .btn-sm.btn-primary:disabled, .btn:disabled { opacity: 0.5; cursor: default; }
+    .sheet-item.locked { opacity: 0.55; }
+    .sheet-item.got .si-ico { color: var(--success-dark); background: var(--success-soft); }
+
+    .gift-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .gift-cell {
+      border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 10px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 0.74rem; font-weight: 800; color: var(--text-secondary); background: var(--surface);
+    }
+    .gift-cell.span2 { grid-column: span 2; }
+    .gift-cell .gd { font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .gift-cell.today { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
+    .gift-cell.done { opacity: 0.55; background: var(--success-soft); color: var(--success-dark); }
+
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row .btn { flex: 1; padding: 11px 8px; font-size: 0.88rem; }
+    .reward-line { font-size: 0.8rem; font-weight: 800; color: #92400E; text-align: center; }
+    .disclaimer { font-size: 0.64rem; color: var(--text-muted); text-align: center; font-weight: 500; }
+
+    @media (max-height: 700px) {
+      .start-subtitle { display: none; }
+      .logo-badge { width: 54px; height: 54px; }
+      .start-hero { gap: 8px; }
+    }
+
+    /* Themes (unlockable with coins) */
+    :root[data-theme="midnight"] {
+      --bg: #0B1220; --surface: #121C33; --surface-subtle: #18243F; --border: #24324F; --border-strong: #364A73;
+      --text-primary: #E8EEF9; --text-secondary: #A5B4D0; --text-muted: #6F82A8;
+      --accent: #3B82F6; --accent-dark: #1D4ED8; --accent-soft: #16264A;
+      --tile-bg: #1E2D52; --tile-border: #364A73; --tile-shadow: #0A1020;
+      --hidden-bg: #2D4170; --hidden-border: #1E2D52; --hidden-shadow: #0A1020;
+      --success-soft: #0F2A24; --danger-soft: #2A1416;
+    }
+    :root[data-theme="midnight"] .tile.reveal,
+    :root[data-theme="midnight"] .tile.peek,
+    :root[data-theme="midnight"] .lv-badge { color: #BFDBFE; }
+    :root[data-theme="forest"] {
+      --bg: #F0FDF4; --surface-subtle: #ECFDF5; --border: #D1FAE5; --border-strong: #A7F3D0;
+      --accent: #059669; --accent-dark: #047857; --accent-soft: #ECFDF5;
+      --tile-border: #A7F3D0; --tile-shadow: #A7F3D0;
+      --hidden-bg: #14532D; --hidden-border: #052E16; --hidden-shadow: #052E16;
+    }
+    :root[data-theme="sunset"] {
+      --bg: #FFFBF5; --surface-subtle: #FFF7ED; --border: #FED7AA; --border-strong: #FDBA74;
+      --accent: #EA580C; --accent-dark: #C2410C; --accent-soft: #FFF7ED;
+      --tile-border: #FDBA74; --tile-shadow: #FDBA74;
+      --hidden-bg: #7C2D12; --hidden-border: #431407; --hidden-shadow: #431407;
+    }
   </style>
 </head>
 <body>
@@ -1178,6 +1321,11 @@
             Tap <strong>1</strong> to hide the rest, then recall the sequence from visual memory.
           </p>
 
+          <div class="player-row">
+            <div class="player-lv"><span class="lv-badge" id="player-lv">Lv 1</span><div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div></div>
+            <button class="coin-chip js-open-shop" type="button" aria-label="Open shop"><span class="ico" data-ico="coin"></span><span class="js-coins">0</span></button>
+          </div>
+
           <div class="stats-bar">
             <div class="stat-card">
               <span class="stat-label">Best Score</span>
@@ -1207,11 +1355,18 @@
               Timed Mode
             </button>
           </div>
+
+          <div class="action-row">
+            <button id="btn-gift" class="action-btn" type="button"><span class="dot" id="gift-dot"></span><span class="ico" data-ico="gift"></span><span>Gift</span></button>
+            <button id="btn-daily" class="action-btn" type="button"><span class="ico" data-ico="cal"></span><span id="daily-label">Daily</span></button>
+            <button id="btn-trophies" class="action-btn" type="button"><span class="ico" data-ico="trophy"></span><span>Trophies</span></button>
+            <button id="btn-shop" class="action-btn" type="button"><span class="ico" data-ico="cart"></span><span>Shop</span></button>
+          </div>
         </div>
 
         <div class="start-footer">
           <button id="btn-start" class="btn btn-primary" type="button">Start Test</button>
-          <p class="micro-note">Based on the Kyoto University primate working-memory study</p>
+          <p class="micro-note">A playful take on the classic chimp memory test. For fun, not a medical test.</p>
         </div>
       </section>
 
@@ -1230,9 +1385,7 @@
           </div>
 
           <div class="header-actions">
-            <button class="plan-pill is-free js-plan-pill" type="button" aria-label="Manage Ad-Free Pro">
-              Remove Ads
-            </button>
+            <button class="coin-chip js-open-shop" type="button" aria-label="Open shop"><span class="ico" data-ico="coin"></span><span class="js-coins">0</span></button>
             <button class="icon-btn js-open-settings" type="button" aria-label="Settings">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"></circle>
@@ -1256,6 +1409,11 @@
           <div id="level-toast" class="level-toast" aria-live="polite">
             <div class="level-toast-pill" id="level-toast-text">+1 Number</div>
           </div>
+        </div>
+
+        <div class="hint-bar">
+          <button id="btn-hint-peek" class="hint-btn" type="button"><span class="ico" data-ico="eye"></span><span>Peek <small>next tile</small></span><span class="hint-count" id="cnt-peek">3</span></button>
+          <button id="btn-hint-flash" class="hint-btn" type="button"><span class="ico" data-ico="bolt"></span><span>Flash <small>all tiles</small></span><span class="hint-count" id="cnt-flash">1</span></button>
         </div>
       </section>
 
@@ -1298,7 +1456,7 @@
               <span class="rank-label">Memory Rank</span>
               <span class="rank-name" id="report-rank">Sharp Mind</span>
             </div>
-            <span class="rank-pill" id="report-percentile">Top 25%</span>
+            <span class="rank-pill" id="report-percentile">Tier 1 of 6</span>
           </div>
 
           <div class="metrics-grid">
@@ -1307,8 +1465,8 @@
               <span class="metric-box-val" id="report-best">0</span>
             </div>
             <div class="metric-box">
-              <span class="metric-box-label">Memory Age</span>
-              <span class="metric-box-val" id="report-age">28 yrs</span>
+              <span class="metric-box-label">Player Level</span>
+              <span class="metric-box-val" id="report-age">Lv 1</span>
             </div>
             <div class="metric-box">
               <span class="metric-box-label">Streak</span>
@@ -1319,6 +1477,8 @@
           <p class="rank-note" id="report-note">
             Solid visual working memory. Daily practice expands your short-term recall window.
           </p>
+          <p class="reward-line" id="report-reward"></p>
+          <p class="disclaimer">Tiers are fixed score levels in this game. Brain-training for fun, not a medical or IQ test.</p>
         </div>
 
         <div class="report-actions">
@@ -1328,6 +1488,10 @@
             </svg>
             <span id="btn-revive-label">Second Chance (Watch Ad)</span>
           </button>
+          <div class="btn-row">
+            <button id="btn-revive-coins" class="btn btn-secondary" type="button"><span class="ico" data-ico="coin"></span> Revive · 60</button>
+            <button id="btn-share" class="btn btn-secondary" type="button"><span class="ico" data-ico="share"></span> Share</button>
+          </div>
           <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
           <button id="btn-home" class="btn btn-secondary" type="button">Back to Menu</button>
         </div>
@@ -1373,6 +1537,17 @@
         </div>
         <label class="switch">
           <input type="checkbox" id="toggle-sound" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">Vibration</span>
+          <span class="setting-desc">Haptic feedback on taps &amp; mistakes</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-vibrate" checked />
           <span class="slider"></span>
         </label>
       </div>
@@ -1424,6 +1599,20 @@
     </div>
   </div>
 
+  <!-- Shop / Gifts / Trophies / Get-hint sheet -->
+  <div id="sheet-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="modal-card sheet-card">
+      <div class="modal-header">
+        <h2 id="sheet-title" class="modal-title">Shop</h2>
+        <button id="sheet-close" class="icon-btn" type="button" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="sheet-body" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" aria-live="polite"></div>
+
   <!-- =========================================
        SIMULATED INTERSTITIAL AD OVERLAY
        ========================================= -->
@@ -1448,7 +1637,7 @@
     <div class="ad-modal">
       <span class="ad-tag">Rewarded Ad Prototype</span>
       <h2 id="ad-title" class="ad-title">Restoring 1 Life...</h2>
-      <p class="ad-desc">Simulated Play Store rewarded video. You will continue directly on your current level.</p>
+      <p class="ad-desc">Simulated Play Store rewarded video.</p>
       <div class="ad-progress-track">
         <div id="ad-progress-fill" class="ad-progress-fill"></div>
       </div>
@@ -1474,7 +1663,8 @@
         LAST_DATE: 'flashmind_last_played_date',
         SOUND: 'flashmind_sound_enabled',
         AD_FREE: 'flashmind_ad_free',
-        TIMER_MODE: 'flashmind_timer_mode'
+        TIMER_MODE: 'flashmind_timer_mode',
+        META: 'flashmind_meta_v2'
       };
 
       const MOCK_BANNER_ADS = [
@@ -1512,7 +1702,12 @@
         timerPaused: false,
         bestScore: 0,
         streak: 0,
-        boardMap: new Map() // cellIndex -> numberValue
+        boardMap: new Map(), // cellIndex -> numberValue
+        daily: false,
+        roundCounter: 0,
+        runMistakes: 0,
+        runCoins: 0,
+        failsAtLevel: {}
       };
 
       /* =========================================
@@ -1761,6 +1956,7 @@
       function updateStartStats() {
         el.startBest.textContent = String(state.bestScore);
         el.startStreak.textContent = String(state.streak);
+        refreshEconomyUI();
       }
 
       function updateHUD() {
@@ -2019,14 +2215,15 @@
         playErrorThud();
 
         // Reveal all remaining un-cleared tiles
-        const remainingTiles = el.board.querySelectorAll('.tile.hidden, .tile.number');
+        const remainingTiles = el.board.querySelectorAll('.tile.hidden, .tile.number, .tile.peek');
         remainingTiles.forEach((tile) => {
-          tile.classList.remove('hidden', 'number');
+          tile.classList.remove('hidden', 'number', 'peek');
           tile.classList.add('reveal');
         });
 
         state.lives -= 1;
         renderLives();
+        onFail();
         el.gameStatus.textContent = "Time's up! Look closely";
 
         setTimeout(() => {
@@ -2041,7 +2238,11 @@
       /* =========================================
          GAMEPLAY ENGINE
          ========================================= */
-      function startNewGame() {
+      function startNewGame(daily) {
+        state.daily = daily === true;
+        state.roundCounter = 0;
+        state.runMistakes = 0;
+        state.runCoins = 0;
         ensureAudioContext();
         recordDailyPlay();
         state.level = START_NUMBERS;
@@ -2061,12 +2262,18 @@
         state.boardMap.clear();
 
         updateHUD();
-        el.gameStatus.textContent = 'Memorize positions, then tap 1';
+        refreshEconomyUI();
+        el.gameStatus.textContent = state.daily ? 'Daily Challenge: memorize, then tap 1' : 'Memorize positions, then tap 1';
 
+        // Daily Challenge uses a date-seeded layout so everyone gets the same boards
+        state.roundCounter += 1;
+        const rand = state.daily
+          ? seededRng(dateSeed() * 31 + state.level * 977 + state.roundCounter * 13)
+          : Math.random;
         // Pick unique random cell positions for numbers 1..state.level
         const indices = Array.from({ length: GRID_SIZE }, (_, i) => i);
         for (let i = indices.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
+          const j = Math.floor(rand() * (i + 1));
           [indices[i], indices[j]] = [indices[j], indices[i]];
         }
 
@@ -2126,7 +2333,8 @@
         if (value === state.nextExpected) {
           // Correct tap
           playChime(state.nextExpected - 1);
-          tileEl.classList.remove('number', 'hidden');
+          buzz(8);
+          tileEl.classList.remove('number', 'hidden', 'peek');
           tileEl.classList.add('cleared');
           tileEl.disabled = true;
 
@@ -2151,6 +2359,7 @@
         stopRoundTimer();
         state.isLocked = true;
         state.highestCleared = Math.max(state.highestCleared, state.level);
+        onRoundCleared(state.level);
         playLevelUpChord();
 
         if (state.level >= MAX_NUMBERS) {
@@ -2175,19 +2384,20 @@
         playErrorThud();
 
         // Highlight the wrong tile and reveal all remaining un-cleared tiles
-        wrongTileEl.classList.remove('number', 'hidden');
+        wrongTileEl.classList.remove('number', 'hidden', 'peek');
         wrongTileEl.classList.add('error');
 
-        const remainingTiles = el.board.querySelectorAll('.tile.hidden, .tile.number');
+        const remainingTiles = el.board.querySelectorAll('.tile.hidden, .tile.number, .tile.peek');
         remainingTiles.forEach((tile) => {
           if (tile !== wrongTileEl) {
-            tile.classList.remove('hidden', 'number');
+            tile.classList.remove('hidden', 'number', 'peek');
             tile.classList.add('reveal');
           }
         });
 
         state.lives -= 1;
         renderLives();
+        onFail();
         el.gameStatus.textContent = `Missed ${state.nextExpected} — look closely`;
 
         setTimeout(() => {
@@ -2206,47 +2416,35 @@
         if (score >= 12) {
           return {
             rank: 'Chimp-Tier Memory',
-            percentile: 'Top 0.5%',
-            age: '18 yrs',
-            note: 'Extraordinary eidetic working memory—rivaling Ayumu the famous Kyoto chimpanzee.'
+            note: 'Legendary run. A playful nod to Ayumu, the chimp famous for this exact test.'
           };
         }
         if (score >= 10) {
           return {
             rank: 'Photographic Recall',
-            percentile: 'Top 3%',
-            age: '20 yrs',
-            note: 'Exceptional spatial snapshot ability. Your brain chunks visual grids effortlessly.'
+            note: 'Exceptional spatial recall. You chunk visual grids effortlessly.'
           };
         }
         if (score >= 8) {
           return {
             rank: 'Elite Recall',
-            percentile: 'Top 12%',
-            age: '23 yrs',
-            note: 'Well above the human average of 7 items. Strong executive focus under pressure.'
+            note: 'Strong recall under pressure. Keep pushing for double digits.'
           };
         }
         if (score >= 6) {
           return {
             rank: 'Sharp Mind',
-            percentile: 'Top 32%',
-            age: '27 yrs',
             note: 'Solid visual working memory. A few daily runs will push you past the 8-number mark.'
           };
         }
         if (score >= 4) {
           return {
             rank: 'Focused Thinker',
-            percentile: 'Top 58%',
-            age: '33 yrs',
             note: 'Good baseline recall. Try grouping numbers into visual shapes before tapping 1.'
           };
         }
         return {
           rank: 'Warm-Up',
-          percentile: 'Getting Started',
-          age: '38 yrs',
           note: 'Take an extra second to trace a mental path from 1 to 4 before your first tap.'
         };
       }
@@ -2256,21 +2454,27 @@
         state.gamesPlayed += 1;
         const isNewRecord = saveBestScore(state.highestCleared);
         const profile = computeCognitiveProfile(state.highestCleared);
+        const endLine = onGameEnd(isNewRecord);
+        const tierNum = 6 - [12, 10, 8, 6, 4, 0].findIndex((t) => state.highestCleared >= t);
+        const gap = state.bestScore - state.highestCleared;
+        const near = (!isNewRecord && gap > 0 && gap <= 2) ? `Only ${gap} away from your record! ` : '';
 
-        el.reportModeBadge.textContent = state.timerMode ? 'Timed Mode' : 'Classic Mode';
+        el.reportModeBadge.textContent = state.daily ? 'Daily Challenge' : (state.timerMode ? 'Timed Mode' : 'Classic Mode');
         el.reportModeBadge.classList.toggle('is-timed', state.timerMode);
         el.reportScore.textContent = String(state.highestCleared);
         el.newRecordBadge.classList.toggle('visible', isNewRecord && state.highestCleared > 0);
         el.reportRank.textContent = profile.rank;
-        el.reportPercentile.textContent = profile.percentile;
+        el.reportPercentile.textContent = `Tier ${tierNum} of 6`;
         el.reportBest.textContent = String(state.bestScore);
-        el.reportAge.textContent = profile.age;
+        el.reportAge.textContent = `Lv ${playerLevel(meta.xp)}`;
+        x.reportReward.textContent = endLine;
         el.reportStreak.textContent = `${state.streak}d`;
-        el.reportNote.textContent = profile.note;
+        el.reportNote.textContent = near + profile.note;
 
         // Show once-per-run revive button if they haven't used it and lost all lives
         const canRevive = !state.reviveUsed && state.level <= MAX_NUMBERS && state.lives <= 0;
         el.btnRevive.style.display = canRevive ? 'inline-flex' : 'none';
+        x.btnReviveCoins.style.display = canRevive ? 'inline-flex' : 'none';
         updateReviveButtonUI();
 
         showScreen('report');
@@ -2282,14 +2486,9 @@
       function handleReviveClick() {
         if (state.reviveUsed) return;
         if (state.adFree) {
-          // Ad-Free Pro: Instant revive with zero wait
-          state.reviveUsed = true;
-          state.lives = 1;
-          showScreen('game');
-          playLevelUpChord();
-          setupRound();
+          reviveRun(); // Pro: instant revive, no ad
         } else {
-          triggerSimulatedAd();
+          triggerSimulatedAd(reviveRun, 'Restoring 1 Life...', 'Life Restored!');
         }
       }
 
@@ -2335,10 +2534,8 @@
         requestAnimationFrame(tick);
       }
 
-      function triggerSimulatedAd() {
-        if (state.reviveUsed) return;
-        state.reviveUsed = true;
-
+      function triggerSimulatedAd(onReward, title, doneText) {
+        x.adTitle.textContent = title || 'Reward incoming...';
         el.adOverlay.classList.add('active');
         el.adProgressFill.style.width = '0%';
         el.adCountdown.textContent = 'Reward in 3s';
@@ -2352,22 +2549,550 @@
           el.adProgressFill.style.width = `${progress * 100}%`;
 
           const remainingSec = Math.ceil((durationMs - elapsed) / 1000);
-          el.adCountdown.textContent = remainingSec > 0 ? `Reward in ${remainingSec}s` : 'Life Restored!';
+          el.adCountdown.textContent = remainingSec > 0 ? `Reward in ${remainingSec}s` : (doneText || 'Done!');
 
           if (progress < 1) {
             requestAnimationFrame(tick);
           } else {
             setTimeout(() => {
               el.adOverlay.classList.remove('active');
-              state.lives = 1;
-              showScreen('game');
-              playLevelUpChord();
-              setupRound();
+              if (typeof onReward === 'function') onReward();
             }, 250);
           }
         }
 
         requestAnimationFrame(tick);
+      }
+
+      /* =========================================
+         META LAYER: COINS, HINTS, XP, GIFTS,
+         DAILY CHALLENGE, TROPHIES, THEMES
+         ========================================= */
+      const PRICES = { peek: 25, flash: 40, revive: 60 };
+      const AD_COIN_REWARD = 25;
+      const HINT_NAMES = { peek: 'Peek', flash: 'Flash' };
+
+      const ICON = {
+        coin: '<svg viewBox="0 0 24 24" fill="#F59E0B" stroke="#B45309" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" fill="none" stroke="#92400E" stroke-linecap="round"/></svg>',
+        eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+        bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+        gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2.5 0-4-1-4-2.5S9 3 10.5 3 12 6 12 8zm0 0c2.5 0 4-1 4-2.5S15 3 13.5 3 12 6 12 8z"/></svg>',
+        cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+        trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>',
+        cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9a1 1 0 0 0 1-.8L21 7H6"/></svg>',
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>',
+        share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>',
+        palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>'
+      };
+
+      const THEMES = {
+        classic: { name: 'Classic', cost: 0 },
+        midnight: { name: 'Midnight', cost: 120 },
+        forest: { name: 'Forest', cost: 150 },
+        sunset: { name: 'Sunset', cost: 150 }
+      };
+
+      const GIFTS = [
+        { coins: 20 },
+        { item: 'peek', n: 2 },
+        { coins: 40 },
+        { item: 'flash', n: 1 },
+        { coins: 60 },
+        { item: 'peek', n: 3 },
+        { coins: 150, item: 'flash', n: 2 }
+      ];
+
+      const ACHIEVEMENTS = [
+        { id: 'first', name: 'First Steps', desc: 'Clear your first level', reward: 10, test: () => (meta.totalRounds || 0) >= 1 },
+        { id: 'lv6', name: 'Sharp Mind', desc: 'Clear 6 numbers', reward: 20, test: () => (meta.maxLevel || 0) >= 6 },
+        { id: 'lv8', name: 'Elite Recall', desc: 'Clear 8 numbers', reward: 30, test: () => (meta.maxLevel || 0) >= 8 },
+        { id: 'lv10', name: 'Photographic', desc: 'Clear 10 numbers', reward: 50, test: () => (meta.maxLevel || 0) >= 10 },
+        { id: 'lv12', name: 'Chimp Champion', desc: 'Clear 12 numbers', reward: 100, test: () => (meta.maxLevel || 0) >= 12 },
+        { id: 'flawless', name: 'Flawless', desc: 'Clear 6 numbers without losing a life', reward: 30, test: () => !!meta.flawless },
+        { id: 'streak3', name: 'On a Roll', desc: 'Play 3 days in a row', reward: 30, test: () => state.streak >= 3 },
+        { id: 'streak7', name: 'Week Warrior', desc: 'Play 7 days in a row', reward: 100, test: () => state.streak >= 7 },
+        { id: 'games10', name: 'Regular', desc: 'Finish 10 games', reward: 20, test: () => (meta.games || 0) >= 10 },
+        { id: 'daily', name: 'Daily Driver', desc: 'Finish a Daily Challenge', reward: 20, test: () => (meta.dailyCount || 0) >= 1 },
+        { id: 'collector', name: 'Collector', desc: 'Unlock a theme', reward: 20, test: () => meta.themes.length >= 2 }
+      ];
+
+      const defaultMeta = () => ({
+        coins: 30, xp: 0, inv: { peek: 3, flash: 1 }, ach: {}, theme: 'classic', themes: ['classic'],
+        giftDate: '', giftDay: 0, dailyDate: '', dailyBest: 0, dailyCount: 0,
+        totalRounds: 0, maxLevel: 0, games: 0, hintsUsed: 0, flawless: false, vibrate: true
+      });
+      let meta = defaultMeta();
+
+      function loadMeta() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.META));
+          if (raw && typeof raw === 'object') {
+            meta = Object.assign(defaultMeta(), raw);
+            meta.inv = Object.assign({ peek: 0, flash: 0 }, raw.inv || {});
+            meta.ach = raw.ach || {};
+            meta.themes = Array.isArray(raw.themes) && raw.themes.length ? raw.themes : ['classic'];
+          }
+        } catch (err) { meta = defaultMeta(); }
+      }
+
+      function saveMeta() {
+        try { localStorage.setItem(STORAGE_KEYS.META, JSON.stringify(meta)); } catch (err) { /* ignore */ }
+      }
+
+      const x = {
+        btnPeek: document.getElementById('btn-hint-peek'),
+        btnFlash: document.getElementById('btn-hint-flash'),
+        cntPeek: document.getElementById('cnt-peek'),
+        cntFlash: document.getElementById('cnt-flash'),
+        playerLv: document.getElementById('player-lv'),
+        xpFill: document.getElementById('xp-fill'),
+        giftDot: document.getElementById('gift-dot'),
+        btnGift: document.getElementById('btn-gift'),
+        btnDaily: document.getElementById('btn-daily'),
+        dailyLabel: document.getElementById('daily-label'),
+        btnTrophies: document.getElementById('btn-trophies'),
+        btnShop: document.getElementById('btn-shop'),
+        sheetModal: document.getElementById('sheet-modal'),
+        sheetTitle: document.getElementById('sheet-title'),
+        sheetBody: document.getElementById('sheet-body'),
+        sheetClose: document.getElementById('sheet-close'),
+        toast: document.getElementById('toast'),
+        adTitle: document.getElementById('ad-title'),
+        btnReviveCoins: document.getElementById('btn-revive-coins'),
+        btnShare: document.getElementById('btn-share'),
+        reportReward: document.getElementById('report-reward'),
+        toggleVibrate: document.getElementById('toggle-vibrate')
+      };
+
+      /* ---------- helpers ---------- */
+      function buzz(pattern) {
+        if (!meta.vibrate) return;
+        try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (err) { /* ignore */ }
+      }
+
+      const toastQueue = [];
+      let toastBusy = false;
+      function toast(msg) {
+        toastQueue.push(msg);
+        if (!toastBusy) nextToast();
+      }
+      function nextToast() {
+        const msg = toastQueue.shift();
+        if (!msg) { toastBusy = false; return; }
+        toastBusy = true;
+        x.toast.textContent = msg;
+        x.toast.classList.add('show');
+        setTimeout(() => {
+          x.toast.classList.remove('show');
+          setTimeout(nextToast, 220);
+        }, 1800);
+      }
+
+      function seededRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a = (a + 0x6D2B79F5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function dateSeed() {
+        return parseInt(getLocalDateKey(0).replace(/-/g, ''), 10);
+      }
+
+      function playerLevel(xp) { return Math.floor(Math.sqrt(xp / 40)) + 1; }
+      function xpForLevel(l) { return (l - 1) * (l - 1) * 40; }
+
+      function addXp(n) {
+        const before = playerLevel(meta.xp);
+        meta.xp += n;
+        const after = playerLevel(meta.xp);
+        if (after > before) {
+          meta.coins += 20;
+          toast(`Level up! You are now Lv ${after} (+20 coins)`);
+          playLevelUpChord();
+        }
+      }
+
+      function applyTheme() {
+        const root = document.documentElement;
+        if (meta.theme && meta.theme !== 'classic') root.setAttribute('data-theme', meta.theme);
+        else root.removeAttribute('data-theme');
+      }
+
+      function giftClaimable() { return meta.giftDate !== getLocalDateKey(0); }
+
+      function refreshEconomyUI() {
+        document.querySelectorAll('.js-coins').forEach((n) => { n.textContent = String(meta.coins); });
+        [['peek', x.cntPeek], ['flash', x.cntFlash]].forEach(([kind, node]) => {
+          const n = meta.inv[kind] || 0;
+          node.textContent = n > 0 ? String(n) : '+';
+          node.classList.toggle('empty', n <= 0);
+        });
+        const lv = playerLevel(meta.xp);
+        const lo = xpForLevel(lv);
+        const hi = xpForLevel(lv + 1);
+        x.playerLv.textContent = `Lv ${lv}`;
+        x.xpFill.style.width = `${Math.min(100, ((meta.xp - lo) / (hi - lo)) * 100)}%`;
+        x.giftDot.classList.toggle('on', giftClaimable());
+        const dailyDone = meta.dailyDate === getLocalDateKey(0);
+        x.btnDaily.classList.toggle('done', dailyDone);
+        x.dailyLabel.textContent = dailyDone ? 'Daily ✓' : 'Daily';
+        x.toggleVibrate.checked = !!meta.vibrate;
+      }
+
+      function popCoins() {
+        document.querySelectorAll('.coin-chip').forEach((c) => {
+          c.classList.remove('pop');
+          void c.offsetWidth;
+          c.classList.add('pop');
+        });
+      }
+
+      function unlockAchievements() {
+        ACHIEVEMENTS.forEach((a) => {
+          if (!meta.ach[a.id] && a.test()) {
+            meta.ach[a.id] = true;
+            meta.coins += a.reward;
+            toast(`Trophy: ${a.name} (+${a.reward} coins)`);
+          }
+        });
+      }
+
+      /* ---------- round / run hooks ---------- */
+      function onRoundCleared(level) {
+        const gain = level * (state.daily ? 2 : 1);
+        meta.coins += gain;
+        state.runCoins = (state.runCoins || 0) + gain;
+        meta.totalRounds = (meta.totalRounds || 0) + 1;
+        meta.maxLevel = Math.max(meta.maxLevel || 0, level);
+        if (level >= 6 && state.runMistakes === 0) meta.flawless = true;
+        addXp(level * 5);
+        unlockAchievements();
+        saveMeta();
+        refreshEconomyUI();
+        popCoins();
+        buzz([10, 30, 10]);
+      }
+
+      function onFail() {
+        state.runMistakes += 1;
+        buzz(45);
+        const k = state.level;
+        state.failsAtLevel[k] = (state.failsAtLevel[k] || 0) + 1;
+        // Anti-frustration: second failure on the same level gifts a free Peek
+        if (state.failsAtLevel[k] === 2) {
+          meta.inv.peek += 1;
+          toast('Stuck on this level? Here is a free Peek!');
+        }
+        saveMeta();
+        refreshEconomyUI();
+      }
+
+      function onGameEnd(isNewRecord) {
+        meta.games = (meta.games || 0) + 1;
+        addXp(10);
+        let line;
+        if (state.daily) {
+          const today = getLocalDateKey(0);
+          if (meta.dailyDate !== today) {
+            const bonus = 25 + state.highestCleared * 2;
+            meta.dailyDate = today;
+            meta.dailyCount = (meta.dailyCount || 0) + 1;
+            meta.dailyBest = state.highestCleared;
+            meta.coins += bonus;
+            line = `Daily Challenge complete! +${state.runCoins + bonus} coins`;
+          } else {
+            meta.dailyBest = Math.max(meta.dailyBest || 0, state.highestCleared);
+            line = `Practice run: +${state.runCoins} coins (daily bonus already claimed)`;
+          }
+        } else {
+          let bonus = 5;
+          if (isNewRecord && state.highestCleared > 0) bonus += 20;
+          meta.coins += bonus;
+          line = `+${state.runCoins + bonus} coins earned${isNewRecord && state.highestCleared > 0 ? ' (record bonus!)' : ''}`;
+        }
+        unlockAchievements();
+        saveMeta();
+        refreshEconomyUI();
+        return line;
+      }
+
+      /* ---------- hints ---------- */
+      function useHint(kind) {
+        if (!screens.game.classList.contains('active') || state.isLocked) return;
+        if (!state.isConcealed) { toast('Hints unlock after you tap 1'); return; }
+        if (meta.inv[kind] > 0) {
+          meta.inv[kind] -= 1;
+          meta.hintsUsed = (meta.hintsUsed || 0) + 1;
+          saveMeta();
+          refreshEconomyUI();
+          runHint(kind);
+        } else {
+          openGetItem(kind);
+        }
+      }
+
+      function runHint(kind) {
+        playChime(5);
+        if (kind === 'peek') {
+          const entry = Array.from(state.boardMap.entries()).find((e) => e[1] === state.nextExpected);
+          if (!entry) return;
+          peekTiles([el.board.children[entry[0]]], 1000, false);
+        } else {
+          const tiles = Array.from(el.board.querySelectorAll('.tile.hidden'));
+          peekTiles(tiles, 1500, true);
+        }
+      }
+
+      function peekTiles(tiles, ms, pauseTimer) {
+        tiles.forEach((t) => { t.classList.remove('hidden'); t.classList.add('peek'); });
+        if (pauseTimer) pauseRoundTimer();
+        setTimeout(() => {
+          tiles.forEach((t) => {
+            if (t.classList.contains('peek')) { t.classList.remove('peek'); t.classList.add('hidden'); }
+          });
+          if (pauseTimer) resumeRoundTimer();
+        }, ms);
+      }
+
+      /* ---------- sheet modal (shop / gifts / trophies / get-item) ---------- */
+      let sheetRender = null;
+      function openSheet(title, render) {
+        pauseRoundTimer();
+        sheetRender = render;
+        x.sheetTitle.textContent = title;
+        x.sheetBody.innerHTML = render();
+        hydrateIcons(x.sheetBody);
+        x.sheetModal.classList.add('active');
+      }
+      function closeSheet() {
+        x.sheetModal.classList.remove('active');
+        sheetRender = null;
+        resumeRoundTimer();
+      }
+      function rerenderSheet() {
+        if (!sheetRender) return;
+        x.sheetBody.innerHTML = sheetRender();
+        hydrateIcons(x.sheetBody);
+      }
+      function hydrateIcons(root) {
+        root.querySelectorAll('[data-ico]').forEach((n) => { n.innerHTML = ICON[n.dataset.ico] || ''; });
+      }
+
+      function sheetItem(icon, name, desc, actionHtml, cls) {
+        return `<div class="sheet-item ${cls || ''}">
+          <div class="si-ico"><span class="ico" data-ico="${icon}"></span></div>
+          <div class="si-info"><span class="si-name">${name}</span><span class="si-desc">${desc}</span></div>
+          ${actionHtml || ''}
+        </div>`;
+      }
+      const priceBtn = (act, cost, enabled = true) =>
+        `<button class="btn btn-primary btn-sm" type="button" data-act="${act}" ${enabled ? '' : 'disabled'}><span class="ico" data-ico="coin"></span>${cost}</button>`;
+
+      function renderShop() {
+        const rows = [];
+        rows.push(`<div class="sheet-balance"><span class="ico" data-ico="coin"></span><b>${meta.coins}</b>&nbsp;coins</div>`);
+        rows.push('<div class="sheet-section">Hints</div>');
+        rows.push(sheetItem('eye', `Peek <small>(you have ${meta.inv.peek})</small>`, 'Shows the next tile for 1 second', priceBtn('buy:peek', PRICES.peek, meta.coins >= PRICES.peek)));
+        rows.push(sheetItem('bolt', `Flash <small>(you have ${meta.inv.flash})</small>`, 'Shows all remaining tiles for 1.5 seconds', priceBtn('buy:flash', PRICES.flash, meta.coins >= PRICES.flash)));
+        if (!state.adFree) {
+          rows.push('<div class="sheet-section">Free coins</div>');
+          rows.push(sheetItem('coin', `+${AD_COIN_REWARD} coins`, 'Watch a short ad', '<button class="btn btn-reward btn-sm" type="button" data-act="ad-coins">Watch ad</button>'));
+        }
+        rows.push('<div class="sheet-section">Themes</div>');
+        Object.keys(THEMES).forEach((id) => {
+          const t = THEMES[id];
+          const owned = meta.themes.includes(id);
+          let action;
+          if (meta.theme === id) action = '<span class="si-desc">Equipped</span>';
+          else if (owned) action = `<button class="btn btn-secondary btn-sm" type="button" data-act="theme-equip:${id}">Equip</button>`;
+          else action = priceBtn(`theme-buy:${id}`, t.cost, meta.coins >= t.cost);
+          rows.push(sheetItem('palette', t.name, owned ? 'Unlocked' : 'Locked', action, owned ? 'got' : ''));
+        });
+        return rows.join('');
+      }
+      function openShop() { openSheet('Shop', renderShop); }
+
+      function renderTrophies() {
+        const got = ACHIEVEMENTS.filter((a) => meta.ach[a.id]).length;
+        const rows = [`<div class="si-desc">${got} of ${ACHIEVEMENTS.length} unlocked</div>`];
+        ACHIEVEMENTS.forEach((a) => {
+          const done = !!meta.ach[a.id];
+          rows.push(sheetItem(done ? 'check' : 'trophy', a.name, a.desc,
+            `<span class="si-desc">${done ? 'Done' : '+' + a.reward}</span>`, done ? 'got' : 'locked'));
+        });
+        return rows.join('');
+      }
+      function openTrophies() { openSheet('Trophies', renderTrophies); }
+
+      function giftIndex() {
+        const claimed = !giftClaimable();
+        const cont = getLocalDateKey(-1) === meta.giftDate ? meta.giftDay : 0;
+        return claimed ? (meta.giftDay - 1) % 7 : cont % 7;
+      }
+      function giftLabel(g) {
+        const parts = [];
+        if (g.coins) parts.push(`+${g.coins}`);
+        if (g.item) parts.push(`${HINT_NAMES[g.item]}×${g.n}`);
+        return parts.join(' ');
+      }
+      function renderGifts() {
+        const claimed = !giftClaimable();
+        const idx = giftIndex();
+        const cells = GIFTS.map((g, i) => {
+          let cls = 'gift-cell';
+          if (i === 6) cls += ' span2';
+          if (claimed ? i <= idx : i < idx) cls += ' done';
+          else if (i === idx) cls += ' today';
+          return `<div class="${cls}"><span class="gd">Day ${i + 1}</span>${giftLabel(g)}</div>`;
+        }).join('');
+        return `<div class="si-desc">Come back every day. Miss a day and the cycle restarts.</div>
+          <div class="gift-grid">${cells}</div>
+          <button class="btn btn-primary" type="button" data-act="gift-claim" ${claimed ? 'disabled' : ''}>${claimed ? 'Come back tomorrow' : 'Claim today’s gift'}</button>`;
+      }
+      function openGifts() { openSheet('Daily Gift', renderGifts); }
+
+      function claimGift() {
+        if (!giftClaimable()) return;
+        const cont = getLocalDateKey(-1) === meta.giftDate ? meta.giftDay : 0;
+        const g = GIFTS[cont % 7];
+        if (g.coins) meta.coins += g.coins;
+        if (g.item) meta.inv[g.item] += g.n;
+        meta.giftDate = getLocalDateKey(0);
+        meta.giftDay = cont + 1;
+        saveMeta();
+        refreshEconomyUI();
+        playLevelUpChord();
+        buzz([12, 40, 12]);
+        toast(`Gift claimed: ${giftLabel(g)}`);
+        rerenderSheet();
+      }
+
+      function openGetItem(kind) {
+        const name = HINT_NAMES[kind];
+        openSheet(`Out of ${name}s`, () => {
+          const rows = [`<div class="sheet-balance"><span class="ico" data-ico="coin"></span><b>${meta.coins}</b>&nbsp;coins</div>`];
+          rows.push(sheetItem(kind === 'peek' ? 'eye' : 'bolt', `Free ${name}`,
+            state.adFree ? 'Pro perk: instant, no ad' : 'Watch a short ad',
+            `<button class="btn btn-reward btn-sm" type="button" data-act="ad-item:${kind}">${state.adFree ? 'Claim' : 'Watch ad'}</button>`));
+          rows.push(sheetItem('coin', `Buy a ${name}`, `Costs ${PRICES[kind]} coins`, priceBtn(`buy-use:${kind}`, PRICES[kind], meta.coins >= PRICES[kind])));
+          return rows.join('');
+        });
+      }
+
+      function buyItem(kind, thenUse) {
+        if (meta.coins < PRICES[kind]) { toast('Not enough coins'); return false; }
+        meta.coins -= PRICES[kind];
+        meta.inv[kind] += 1;
+        saveMeta();
+        refreshEconomyUI();
+        if (thenUse) { closeSheet(); useHint(kind); }
+        else { toast(`${HINT_NAMES[kind]} added`); rerenderSheet(); }
+        return true;
+      }
+
+      function grantViaAd(kind) {
+        const done = () => {
+          meta.inv[kind] += 1;
+          saveMeta();
+          refreshEconomyUI();
+          closeSheet();
+          useHint(kind);
+        };
+        if (state.adFree) done();
+        else triggerSimulatedAd(done, `Unlocking a free ${HINT_NAMES[kind]}...`, 'Hint unlocked!');
+      }
+
+      x.sheetBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn || btn.disabled) return;
+        const [act, arg] = btn.dataset.act.split(':');
+        switch (act) {
+          case 'buy': buyItem(arg, false); break;
+          case 'buy-use': buyItem(arg, true); break;
+          case 'ad-item': grantViaAd(arg); break;
+          case 'ad-coins':
+            triggerSimulatedAd(() => {
+              meta.coins += AD_COIN_REWARD;
+              saveMeta(); refreshEconomyUI(); popCoins(); rerenderSheet();
+            }, `Earning ${AD_COIN_REWARD} coins...`, 'Coins added!');
+            break;
+          case 'theme-buy': {
+            const t = THEMES[arg];
+            if (meta.coins < t.cost) { toast('Not enough coins'); break; }
+            meta.coins -= t.cost;
+            meta.themes.push(arg);
+            meta.theme = arg;
+            applyTheme();
+            unlockAchievements();
+            saveMeta(); refreshEconomyUI(); rerenderSheet();
+            break;
+          }
+          case 'theme-equip':
+            meta.theme = arg; applyTheme(); saveMeta(); rerenderSheet();
+            break;
+          case 'gift-claim': claimGift(); break;
+          default: break;
+        }
+      });
+      x.sheetClose.addEventListener('click', closeSheet);
+      x.sheetModal.addEventListener('click', (e) => { if (e.target === x.sheetModal) closeSheet(); });
+
+      /* ---------- revive (coins), share ---------- */
+      function reviveRun() {
+        state.reviveUsed = true;
+        state.lives = 1;
+        showScreen('game');
+        playLevelUpChord();
+        setupRound();
+      }
+
+      function handleReviveCoins() {
+        if (state.reviveUsed) return;
+        if (meta.coins < PRICES.revive) {
+          toast(`Need ${PRICES.revive} coins. Watch an ad in the Shop for ${AD_COIN_REWARD}.`);
+          openShop();
+          return;
+        }
+        meta.coins -= PRICES.revive;
+        saveMeta();
+        refreshEconomyUI();
+        reviveRun();
+      }
+
+      function shareScore() {
+        const text = state.daily
+          ? `I cleared ${state.highestCleared} numbers on today's FlashMind Daily Challenge! Can you beat it?`
+          : `I cleared ${state.highestCleared} numbers on FlashMind! Can you beat my memory?`;
+        if (navigator.share) {
+          navigator.share({ title: 'FlashMind', text }).catch(() => {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard'), () => {});
+        }
+      }
+
+      /* ---------- listeners for the meta layer ---------- */
+      document.querySelectorAll('[data-ico]').forEach((n) => { n.innerHTML = ICON[n.dataset.ico] || ''; });
+      x.btnPeek.addEventListener('click', () => useHint('peek'));
+      x.btnFlash.addEventListener('click', () => useHint('flash'));
+      x.btnGift.addEventListener('click', openGifts);
+      x.btnDaily.addEventListener('click', () => startNewGame(true));
+      x.btnTrophies.addEventListener('click', openTrophies);
+      x.btnShop.addEventListener('click', openShop);
+      document.querySelectorAll('.js-open-shop').forEach((b) => b.addEventListener('click', openShop));
+      x.btnReviveCoins.addEventListener('click', handleReviveCoins);
+      x.btnShare.addEventListener('click', shareScore);
+      x.toggleVibrate.addEventListener('change', (e) => { meta.vibrate = e.target.checked; saveMeta(); if (meta.vibrate) buzz(20); });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pauseRoundTimer();
+        else if (!x.sheetModal.classList.contains('active') && !el.settingsModal.classList.contains('active')) resumeRoundTimer();
+      });
+
+      function maybeAutoGift() {
+        if (giftClaimable()) setTimeout(openGifts, 700);
       }
 
       /* =========================================
@@ -2407,10 +3132,14 @@
 
       window.addEventListener('load', () => {
         loadPersistedData();
+        loadMeta();
+        applyTheme();
         updateStartStats();
         el.toggleSound.checked = state.soundEnabled;
         syncTimerModeUI();
         syncMonetizationUI(false);
+        refreshEconomyUI();
+        maybeAutoGift();
       });
     })();
   </script>
