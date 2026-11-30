@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FlashMind: Memory Trainer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     /* =========================================
        DESIGN TOKENS & RESET
@@ -1283,6 +1280,36 @@
       --tile-border: #FDBA74; --tile-shadow: #FDBA74;
       --hidden-bg: #7C2D12; --hidden-border: #431407; --hidden-shadow: #431407;
     }
+
+    /* Small-screen & robustness fixes */
+    .modal-card, .ad-modal { max-height: 92dvh; overflow-y: auto; }
+    .hud-level-value { font-size: 0.88rem; }
+    @media (max-height: 700px) {
+      .report-screen { gap: 6px; }
+      .report-score-big { font-size: 2.4rem; }
+      .report-actions { gap: 7px; }
+      .report-actions .btn { padding: 11px 14px; font-size: 0.92rem; }
+      .btn-row .btn { padding: 9px 8px; }
+      .cognitive-card { padding: 12px; gap: 8px; }
+      .disclaimer, .report-header .report-mode-badge { display: none; }
+      .rank-note { font-size: 0.78rem; line-height: 1.35; }
+      .start-footer { gap: 6px; }
+      .micro-note { display: none; }
+      .stat-card { padding: 8px; }
+      .stats-bar { margin-top: 2px; }
+    }
+    @media (max-width: 340px) {
+      .hud { padding: 6px 8px; gap: 4px; }
+      .life-heart { width: 17px; height: 17px; }
+      .hud .coin-chip { padding: 0 7px; }
+    }
+
+    /* Release build without ads/purchases (MONETIZATION_MODE = 'off') */
+    .monetization-off .ad-banner,
+    .monetization-off .plan-pill,
+    .monetization-off #upgrade-box,
+    .monetization-off .row-adfree,
+    .monetization-off #btn-revive { display: none !important; }
   </style>
 </head>
 <body>
@@ -1376,8 +1403,8 @@
       <section id="screen-game" class="screen game-screen" aria-label="Gameplay Screen">
         <header class="hud">
           <div class="hud-level">
-            <span class="hud-level-label">Target</span>
-            <span class="hud-level-value" id="hud-level-text">Level: 4 Numbers</span>
+            <span class="hud-level-label">Level</span>
+            <span class="hud-level-value" id="hud-level-text">4 Numbers</span>
           </div>
 
           <div class="hud-lives" id="hud-lives" aria-label="Remaining Lives">
@@ -1565,7 +1592,7 @@
       </div>
 
       <!-- Ad-Free vs Show Ads Test Switch -->
-      <div class="setting-row">
+      <div class="setting-row row-adfree">
         <div class="setting-info">
           <span class="setting-name" id="mode-toggle-label">Show Ads (Free)</span>
           <span class="setting-desc" id="mode-toggle-desc">Switch to test Ad-Free (Pro) mode</span>
@@ -1657,6 +1684,13 @@
       const MAX_NUMBERS = 25;
       const MAX_LIVES = 3;
 
+      /* RELEASE SWITCH
+         'simulated' = prototype ads + fake purchase (testing only, NOT for the Play Store)
+         'off'       = no ads, no purchase UI (safe to ship until real AdMob/Billing is wired in) */
+      const MONETIZATION_MODE = 'simulated';
+      const ADS_ON = MONETIZATION_MODE === 'simulated';
+      if (!ADS_ON) document.documentElement.classList.add('monetization-off');
+
       const STORAGE_KEYS = {
         BEST: 'flashmind_best_score',
         STREAK: 'flashmind_daily_streak',
@@ -1704,6 +1738,7 @@
         streak: 0,
         boardMap: new Map(), // cellIndex -> numberValue
         daily: false,
+        runId: 0,
         roundCounter: 0,
         runMistakes: 0,
         runCoins: 0,
@@ -1960,7 +1995,7 @@
       }
 
       function updateHUD() {
-        el.hudLevelText.textContent = `Level: ${state.level} Numbers`;
+        el.hudLevelText.textContent = `${state.level} Numbers`;
         renderLives();
       }
 
@@ -2226,7 +2261,7 @@
         onFail();
         el.gameStatus.textContent = "Time's up! Look closely";
 
-        setTimeout(() => {
+        later(() => {
           if (state.lives > 0) {
             setupRound();
           } else {
@@ -2238,7 +2273,14 @@
       /* =========================================
          GAMEPLAY ENGINE
          ========================================= */
+      // Run a callback later, but only if the player is still in the same run (e.g. didn't press back)
+      function later(fn, ms) {
+        const rid = state.runId;
+        setTimeout(() => { if (rid === state.runId) fn(); }, ms);
+      }
+
       function startNewGame(daily) {
+        state.runId += 1;
         state.daily = daily === true;
         state.roundCounter = 0;
         state.runMistakes = 0;
@@ -2365,14 +2407,14 @@
         if (state.level >= MAX_NUMBERS) {
           el.gameStatus.textContent = 'Maximum level conquered!';
           showLevelToast('Perfect Run!');
-          setTimeout(() => {
+          later(() => {
             showCognitiveReport();
           }, 950);
         } else {
           state.level += 1;
           el.gameStatus.textContent = 'Cleared! Adding +1 number...';
           showLevelToast(`Level ${state.level}`);
-          setTimeout(() => {
+          later(() => {
             setupRound();
           }, 850);
         }
@@ -2400,7 +2442,7 @@
         onFail();
         el.gameStatus.textContent = `Missed ${state.nextExpected} — look closely`;
 
-        setTimeout(() => {
+        later(() => {
           if (state.lives > 0) {
             setupRound();
           } else {
@@ -2494,7 +2536,7 @@
 
       function handlePlayAgainClick() {
         // Show 3s simulated interstitial every 3rd game over in Free mode
-        if (!state.adFree && state.gamesPlayed > 0 && state.gamesPlayed % 3 === 0) {
+        if (ADS_ON && !state.adFree && state.gamesPlayed > 0 && state.gamesPlayed % 3 === 0) {
           triggerSimulatedInterstitial(startNewGame);
         } else {
           startNewGame();
@@ -2898,7 +2940,7 @@
         rows.push('<div class="sheet-section">Hints</div>');
         rows.push(sheetItem('eye', `Peek <small>(you have ${meta.inv.peek})</small>`, 'Shows the next tile for 1 second', priceBtn('buy:peek', PRICES.peek, meta.coins >= PRICES.peek)));
         rows.push(sheetItem('bolt', `Flash <small>(you have ${meta.inv.flash})</small>`, 'Shows all remaining tiles for 1.5 seconds', priceBtn('buy:flash', PRICES.flash, meta.coins >= PRICES.flash)));
-        if (!state.adFree) {
+        if (ADS_ON && !state.adFree) {
           rows.push('<div class="sheet-section">Free coins</div>');
           rows.push(sheetItem('coin', `+${AD_COIN_REWARD} coins`, 'Watch a short ad', '<button class="btn btn-reward btn-sm" type="button" data-act="ad-coins">Watch ad</button>'));
         }
@@ -2975,9 +3017,11 @@
         const name = HINT_NAMES[kind];
         openSheet(`Out of ${name}s`, () => {
           const rows = [`<div class="sheet-balance"><span class="ico" data-ico="coin"></span><b>${meta.coins}</b>&nbsp;coins</div>`];
-          rows.push(sheetItem(kind === 'peek' ? 'eye' : 'bolt', `Free ${name}`,
-            state.adFree ? 'Pro perk: instant, no ad' : 'Watch a short ad',
-            `<button class="btn btn-reward btn-sm" type="button" data-act="ad-item:${kind}">${state.adFree ? 'Claim' : 'Watch ad'}</button>`));
+          if (ADS_ON) {
+            rows.push(sheetItem(kind === 'peek' ? 'eye' : 'bolt', `Free ${name}`,
+              state.adFree ? 'Pro perk: instant, no ad' : 'Watch a short ad',
+              `<button class="btn btn-reward btn-sm" type="button" data-act="ad-item:${kind}">${state.adFree ? 'Claim' : 'Watch ad'}</button>`));
+          }
           rows.push(sheetItem('coin', `Buy a ${name}`, `Costs ${PRICES[kind]} coins`, priceBtn(`buy-use:${kind}`, PRICES[kind], meta.coins >= PRICES[kind])));
           return rows.join('');
         });
@@ -3053,7 +3097,7 @@
       function handleReviveCoins() {
         if (state.reviveUsed) return;
         if (meta.coins < PRICES.revive) {
-          toast(`Need ${PRICES.revive} coins. Watch an ad in the Shop for ${AD_COIN_REWARD}.`);
+          toast(ADS_ON ? `Need ${PRICES.revive} coins. Watch an ad in the Shop for ${AD_COIN_REWARD}.` : `Need ${PRICES.revive} coins to revive.`);
           openShop();
           return;
         }
@@ -3090,6 +3134,29 @@
         if (document.hidden) pauseRoundTimer();
         else if (!x.sheetModal.classList.contains('active') && !el.settingsModal.classList.contains('active')) resumeRoundTimer();
       });
+
+      function handleBack() {
+        if (el.interstitialOverlay.classList.contains('active') || el.adOverlay.classList.contains('active')) return true;
+        if (x.sheetModal.classList.contains('active')) { closeSheet(); return true; }
+        if (el.settingsModal.classList.contains('active')) { closeSettingsModal(); return true; }
+        if (screens.game.classList.contains('active')) {
+          stopRoundTimer();
+          state.runId += 1;
+          state.isLocked = true;
+          updateStartStats();
+          showScreen('start');
+          return true;
+        }
+        if (screens.report.classList.contains('active')) { updateStartStats(); showScreen('start'); return true; }
+        return false; // on the menu: let the OS exit the app
+      }
+      window.flashmindBack = handleBack;
+      try {
+        const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (capApp && capApp.addListener) {
+          capApp.addListener('backButton', () => { if (!handleBack() && capApp.exitApp) capApp.exitApp(); });
+        }
+      } catch (err) { /* not running inside Capacitor */ }
 
       function maybeAutoGift() {
         if (giftClaimable()) setTimeout(openGifts, 700);

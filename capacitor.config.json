@@ -1,0 +1,9 @@
+{
+  "appId": "com.flashmind.memorytrainer",
+  "appName": "FlashMind",
+  "webDir": "www",
+  "backgroundColor": "#F8FAFC",
+  "android": {
+    "allowMixedContent": false
+  }
+}
