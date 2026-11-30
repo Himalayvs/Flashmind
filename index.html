@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FlashMind: Memory Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================
+       DESIGN TOKENS & RESET
+       ========================================= */
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+
+      --accent: #2563EB;
+      --accent-dark: #1D4ED8;
+      --accent-soft: #EFF6FF;
+
+      --tile-bg: #FFFFFF;
+      --tile-border: #CBD5E1;
+      --tile-shadow: #CBD5E1;
+
+      --hidden-bg: #1E293B;
+      --hidden-border: #0F172A;
+      --hidden-shadow: #0F172A;
+
+      --success: #10B981;
+      --success-dark: #059669;
+      --success-soft: #ECFDF5;
+
+      --danger: #EF4444;
+      --danger-dark: #DC2626;
+      --danger-soft: #FEF2F2;
+
+      --warning: #F59E0B;
+      --warning-soft: #FFFBEB;
+
+      --pro-bg: #ECFDF5;
+      --pro-border: #6EE7B7;
+      --pro-text: #047857;
+      --gold: #D97706;
+      --gold-soft: #FEF3C7;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      touch-action: manipulation;
+    }
+
+    /* =========================================
+       APP SHELL (SINGLE VIEWPORT, NO SCROLL)
+       ========================================= */
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top, 10px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .main-viewport {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      padding: 0 16px 12px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       TACTILE BUTTONS
+       ========================================= */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 15px 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--accent-dark);
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--accent-dark);
+    }
+
+    .btn-reward {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #020617;
+    }
+
+    .btn-reward:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #020617;
+    }
+
+    .btn-pro-revive {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #047857;
+    }
+
+    .btn-pro-revive:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #047857;
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 3px 0 var(--border);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .btn-purchase {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #B45309;
+      padding: 13px 16px;
+      font-size: 0.94rem;
+    }
+
+    .btn-purchase:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #B45309;
+    }
+
+    .btn-purchase:disabled {
+      opacity: 0.75;
+      cursor: wait;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--border);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 var(--border);
+    }
+
+    /* Compact Ad-Free / PRO Header Pill */
+    .plan-pill {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .plan-pill.is-free {
+      background: var(--gold-soft);
+      color: #92400E;
+      border: 1.5px solid #FCD34D;
+      box-shadow: 0 2px 0 #FDE68A;
+    }
+
+    .plan-pill.is-pro {
+      background: var(--pro-bg);
+      color: var(--pro-text);
+      border: 1.5px solid var(--pro-border);
+      box-shadow: 0 2px 0 #A7F3D0;
+    }
+
+    .plan-pill:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================
+       START SCREEN
+       ========================================= */
+    .start-screen {
+      justify-content: space-between;
+      padding: 4px 0 6px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      padding-bottom: 6px;
+    }
+
+    .top-bar-brand {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .start-hero {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 68px;
+      height: 68px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 5px;
+      box-shadow: 0 4px 0 var(--border);
+    }
+
+    .logo-cell {
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .logo-cell.c1 {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .logo-cell.c2,
+    .logo-cell.c3,
+    .logo-cell.c4 {
+      background: var(--hidden-bg);
+    }
+
+    .start-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+
+    .start-subtitle {
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      max-width: 290px;
+      font-weight: 500;
+    }
+
+    .stats-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 0 var(--border);
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Mode Selector (Classic vs Timed) */
+    .mode-toggle {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 5px;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-top: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .start-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .micro-note {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+      font-weight: 500;
+    }
+
+    /* =========================================
+       GAMEPLAY SCREEN
+       ========================================= */
+    .game-screen {
+      gap: 8px;
+      padding: 2px 0 4px;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      box-shadow: 0 2px 0 var(--border);
+      flex-shrink: 0;
+    }
+
+    .hud-level {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .hud-level-label {
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .hud-level-value {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .hud-lives {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .life-heart {
+      width: 20px;
+      height: 20px;
+      color: var(--danger);
+      transition: transform 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .life-heart.lost {
+      color: var(--border-strong);
+      opacity: 0.45;
+      transform: scale(0.85);
+    }
+
+    .status-strip {
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      min-height: 20px;
+    }
+
+    /* Countdown Timer Bar (Timed Mode) */
+    .timer-bar-wrap {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding: 0 2px;
+    }
+
+    .timer-bar-wrap.active {
+      display: flex;
+    }
+
+    .timer-bar-track {
+      flex: 1;
+      height: 7px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .timer-bar-fill.warn {
+      background: var(--warning);
+    }
+
+    .timer-bar-fill.danger {
+      background: var(--danger);
+    }
+
+    .timer-text {
+      font-size: 0.78rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    .timer-text.danger {
+      color: var(--danger);
+    }
+
+    .grid-wrapper {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .board {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .tile {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: clamp(1.15rem, 4.8vw, 1.6rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.18s ease, box-shadow 0.08s ease;
+    }
+
+    .tile.empty {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .tile.number {
+      background: var(--tile-bg);
+      color: var(--text-primary);
+      border-color: var(--tile-border);
+      box-shadow: 0 4px 0 var(--tile-shadow);
+    }
+
+    .tile.number:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--tile-shadow);
+    }
+
+    .tile.hidden {
+      background: var(--hidden-bg);
+      color: transparent;
+      border-color: var(--hidden-border);
+      box-shadow: 0 4px 0 var(--hidden-shadow);
+    }
+
+    .tile.hidden:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--hidden-shadow);
+    }
+
+    .tile.cleared {
+      background: var(--success-soft);
+      color: var(--success-dark);
+      border-color: #A7F3D0;
+      box-shadow: none;
+      opacity: 0.4;
+      transform: scale(0.92);
+      pointer-events: none;
+    }
+
+    .tile.error {
+      background: var(--danger);
+      color: #FFFFFF;
+      border-color: var(--danger-dark);
+      box-shadow: 0 3px 0 var(--danger-dark);
+      animation: shake 0.32s ease;
+    }
+
+    .tile.reveal {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border-color: #93C5FD;
+      box-shadow: 0 3px 0 #BFDBFE;
+      pointer-events: none;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .level-toast {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .level-toast.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .level-toast-pill {
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.24);
+    }
+
+    /* =========================================
+       COGNITIVE REPORT / GAME OVER SCREEN
+       ========================================= */
+    .report-screen {
+      justify-content: space-between;
+      padding: 4px 0 6px;
+      gap: 10px;
+    }
+
+    .report-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .report-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .report-mode-badge.is-timed {
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border-color: #BFDBFE;
+    }
+
+    .report-score-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .report-score-big {
+      font-size: 3.2rem;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+    }
+
+    .report-score-unit {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .new-record-badge {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: var(--gold-soft);
+      color: #92400E;
+      border: 1px solid #FCD34D;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .new-record-badge.visible {
+      display: inline-flex;
+    }
+
+    .cognitive-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 3px 0 var(--border);
+    }
+
+    .rank-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rank-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rank-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .rank-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .rank-pill {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid #BFDBFE;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .metric-box-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .metric-box-val {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .rank-note {
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .report-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       ANCHORED 50PX SIMULATED ADMOB BANNER
+       ========================================= */
+    .ad-banner {
+      height: 50px;
+      flex-shrink: 0;
+      width: 100%;
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid #1E293B;
+    }
+
+    .ad-banner.hidden-pro {
+      display: none;
+    }
+
+    .ad-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ad-badge {
+      background: #F59E0B;
+      color: #0F172A;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .ad-banner-copy {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .ad-banner-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ad-banner-sub {
+      font-size: 0.64rem;
+      color: #94A3B8;
+    }
+
+    .ad-banner-remove {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FDE68A;
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       SETTINGS & AD OVERLAYS
+       ========================================= */
+    .modal-overlay,
+    .ad-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-overlay.active,
+    .ad-overlay.active {
+      display: flex;
+    }
+
+    .modal-card,
+    .ad-modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .setting-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .setting-desc {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background-color: var(--border-strong);
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .upgrade-box {
+      background: var(--warning-soft);
+      border: 1.5px solid #FDE68A;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .upgrade-box.is-pro-unlocked {
+      background: var(--pro-bg);
+      border-color: var(--pro-border);
+    }
+
+    .upgrade-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .upgrade-perks {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .purchase-toast {
+      display: none;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--pro-text);
+      background: #D1FAE5;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .purchase-toast.visible {
+      display: block;
+    }
+
+    .ad-modal {
+      text-align: center;
+      align-items: center;
+    }
+
+    .ad-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .ad-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .ad-desc {
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .ad-progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ad-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .ad-countdown {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .interstitial-close:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="main-viewport">
+
+      <!-- =========================================
+           1. START SCREEN
+           ========================================= -->
+      <section id="screen-start" class="screen start-screen active" aria-label="Start Screen">
+        <div class="top-bar">
+          <span class="top-bar-brand">Memory Trainer</span>
+          <div class="header-actions">
+            <button class="plan-pill is-free js-plan-pill" type="button" aria-label="Manage Ad-Free Pro">
+              Remove Ads
+            </button>
+            <button class="icon-btn js-open-settings" type="button" aria-label="Settings">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="start-hero">
+          <div class="logo-badge" aria-hidden="true">
+            <div class="logo-cell c1">1</div>
+            <div class="logo-cell c2"></div>
+            <div class="logo-cell c3"></div>
+            <div class="logo-cell c4"></div>
+          </div>
+
+          <h1 class="start-title">FlashMind</h1>
+          <p class="start-subtitle">
+            Tap <strong>1</strong> to hide the rest, then recall the sequence from visual memory.
+          </p>
+
+          <div class="stats-bar">
+            <div class="stat-card">
+              <span class="stat-label">Best Score</span>
+              <span class="stat-value" id="start-best-score">0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Daily Streak</span>
+              <span class="stat-value">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true">
+                  <path d="M12.7 2.3a1 1 0 0 0-1.4 0C9.1 4.5 7 7.5 7 11a5 5 0 0 0 10 0c0-1.9-.7-3.7-1.7-5.2a1 1 0 0 0-1.6.1l-.9 1.4c-.3-.8-.5-1.9-.1-5z"/>
+                </svg>
+                <span id="start-streak">0</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="mode-toggle" role="group" aria-label="Game Mode">
+            <button id="btn-mode-classic" class="mode-btn active" type="button" aria-pressed="true">
+              Classic (No Timer)
+            </button>
+            <button id="btn-mode-timed" class="mode-btn" type="button" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="13" r="8"></circle>
+                <path d="M12 9v4l2.5 1.5"></path>
+                <path d="M9 2h6"></path>
+              </svg>
+              Timed Mode
+            </button>
+          </div>
+        </div>
+
+        <div class="start-footer">
+          <button id="btn-start" class="btn btn-primary" type="button">Start Test</button>
+          <p class="micro-note">Based on the Kyoto University primate working-memory study</p>
+        </div>
+      </section>
+
+      <!-- =========================================
+           2. GAMEPLAY SCREEN
+           ========================================= -->
+      <section id="screen-game" class="screen game-screen" aria-label="Gameplay Screen">
+        <header class="hud">
+          <div class="hud-level">
+            <span class="hud-level-label">Target</span>
+            <span class="hud-level-value" id="hud-level-text">Level: 4 Numbers</span>
+          </div>
+
+          <div class="hud-lives" id="hud-lives" aria-label="Remaining Lives">
+            <!-- Hearts rendered by JS -->
+          </div>
+
+          <div class="header-actions">
+            <button class="plan-pill is-free js-plan-pill" type="button" aria-label="Manage Ad-Free Pro">
+              Remove Ads
+            </button>
+            <button class="icon-btn js-open-settings" type="button" aria-label="Settings">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="status-strip" id="game-status">Memorize positions, then tap 1</div>
+
+        <div id="timer-bar-wrap" class="timer-bar-wrap" aria-label="Round Timer">
+          <div class="timer-bar-track">
+            <div id="timer-bar-fill" class="timer-bar-fill"></div>
+          </div>
+          <span id="timer-text" class="timer-text">6.0s</span>
+        </div>
+
+        <div class="grid-wrapper">
+          <div id="board" class="board" role="grid" aria-label="Memory Grid"></div>
+          <div id="level-toast" class="level-toast" aria-live="polite">
+            <div class="level-toast-pill" id="level-toast-text">+1 Number</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           3. GAME OVER / COGNITIVE REPORT SCREEN
+           ========================================= -->
+      <section id="screen-report" class="screen report-screen" aria-label="Cognitive Report">
+        <div class="top-bar">
+          <span class="top-bar-brand">Cognitive Report</span>
+          <div class="header-actions">
+            <button class="plan-pill is-free js-plan-pill" type="button" aria-label="Manage Ad-Free Pro">
+              Remove Ads
+            </button>
+            <button class="icon-btn js-open-settings" type="button" aria-label="Settings">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="report-header">
+          <span id="report-mode-badge" class="report-mode-badge">Classic Mode</span>
+          <div class="report-score-row">
+            <span class="report-score-big" id="report-score">0</span>
+            <span class="report-score-unit">Numbers Cleared</span>
+          </div>
+          <div id="new-record-badge" class="new-record-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+            </svg>
+            New Personal Record
+          </div>
+        </div>
+
+        <div class="cognitive-card">
+          <div class="rank-header">
+            <div class="rank-title-group">
+              <span class="rank-label">Memory Rank</span>
+              <span class="rank-name" id="report-rank">Sharp Mind</span>
+            </div>
+            <span class="rank-pill" id="report-percentile">Top 25%</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <span class="metric-box-label">Best Score</span>
+              <span class="metric-box-val" id="report-best">0</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-box-label">Memory Age</span>
+              <span class="metric-box-val" id="report-age">28 yrs</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-box-label">Streak</span>
+              <span class="metric-box-val" id="report-streak">1d</span>
+            </div>
+          </div>
+
+          <p class="rank-note" id="report-note">
+            Solid visual working memory. Daily practice expands your short-term recall window.
+          </p>
+        </div>
+
+        <div class="report-actions">
+          <button id="btn-revive" class="btn btn-reward" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <span id="btn-revive-label">Second Chance (Watch Ad)</span>
+          </button>
+          <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+          <button id="btn-home" class="btn btn-secondary" type="button">Back to Menu</button>
+        </div>
+      </section>
+
+    </div><!-- /.main-viewport -->
+
+    <!-- =========================================
+         ANCHORED 50PX SIMULATED ADMOB BANNER
+         ========================================= -->
+    <aside id="ad-banner" class="ad-banner" aria-label="Advertisement">
+      <div class="ad-banner-left">
+        <span class="ad-badge">AD</span>
+        <div class="ad-banner-copy">
+          <span class="ad-banner-title" id="ad-banner-title">FocusFlow Timer — Deep Work App</span>
+          <span class="ad-banner-sub">Simulated AdMob 320×50 Banner</span>
+        </div>
+      </div>
+      <button id="btn-banner-remove" class="ad-banner-remove" type="button">Remove Ads</button>
+    </aside>
+  </div>
+
+  <!-- =========================================
+       SETTINGS & MONETIZATION MODAL
+       ========================================= -->
+  <div id="settings-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settings-title" class="modal-title">Settings &amp; Plan</h2>
+        <button id="btn-close-settings" class="icon-btn" type="button" aria-label="Close Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sound Toggle -->
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">Sound Effects</span>
+          <span class="setting-desc">Pentatonic chimes &amp; feedback</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-sound" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Timed Mode Toggle -->
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">Timed Challenge</span>
+          <span class="setting-desc">Beat the countdown timer each round</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-timer" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Ad-Free vs Show Ads Test Switch -->
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name" id="mode-toggle-label">Show Ads (Free)</span>
+          <span class="setting-desc" id="mode-toggle-desc">Switch to test Ad-Free (Pro) mode</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-adfree" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Simulated Google Play One-Time Purchase Card -->
+      <div id="upgrade-box" class="upgrade-box">
+        <div class="upgrade-title" id="upgrade-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="#D97706" aria-hidden="true">
+            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+          </svg>
+          <span>Upgrade to Ad-Free Pro</span>
+        </div>
+        <ul class="upgrade-perks" id="upgrade-perks">
+          <li>• Zero bottom banner — larger memory grid</li>
+          <li>• No interstitial ads between games</li>
+          <li>• Instant Pro revives with zero ad wait</li>
+        </ul>
+        <button id="btn-purchase-pro" class="btn btn-purchase" type="button">
+          Remove Ads Forever — $2.99
+        </button>
+        <div id="purchase-toast" class="purchase-toast">
+          Pro Unlocked! All ads disabled.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       SIMULATED INTERSTITIAL AD OVERLAY
+       ========================================= -->
+  <div id="interstitial-overlay" class="ad-overlay" role="dialog" aria-modal="true" aria-labelledby="interstitial-title">
+    <div class="ad-modal">
+      <span class="ad-tag">Interstitial Ad • Every 3rd Game</span>
+      <h2 id="interstitial-title" class="ad-title">MindSpark Daily Puzzles</h2>
+      <p class="ad-desc">Simulated Play Store full-screen interstitial ad. Upgrade to Pro to remove all interruptions forever.</p>
+      <div class="ad-progress-track">
+        <div id="interstitial-progress" class="ad-progress-fill"></div>
+      </div>
+      <button id="btn-close-interstitial" class="btn btn-primary interstitial-close" type="button" disabled>
+        Close in 3s
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================
+       SIMULATED REWARDED AD OVERLAY
+       ========================================= -->
+  <div id="ad-overlay" class="ad-overlay" role="dialog" aria-modal="true" aria-labelledby="ad-title">
+    <div class="ad-modal">
+      <span class="ad-tag">Rewarded Ad Prototype</span>
+      <h2 id="ad-title" class="ad-title">Restoring 1 Life...</h2>
+      <p class="ad-desc">Simulated Play Store rewarded video. You will continue directly on your current level.</p>
+      <div class="ad-progress-track">
+        <div id="ad-progress-fill" class="ad-progress-fill"></div>
+      </div>
+      <div id="ad-countdown" class="ad-countdown">Reward in 3s</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================
+         CONSTANTS & STORAGE KEYS
+         ========================================= */
+      const GRID_SIZE = 35; // 5 columns x 7 rows
+      const START_NUMBERS = 4;
+      const MAX_NUMBERS = 25;
+      const MAX_LIVES = 3;
+
+      const STORAGE_KEYS = {
+        BEST: 'flashmind_best_score',
+        STREAK: 'flashmind_daily_streak',
+        LAST_DATE: 'flashmind_last_played_date',
+        SOUND: 'flashmind_sound_enabled',
+        AD_FREE: 'flashmind_ad_free',
+        TIMER_MODE: 'flashmind_timer_mode'
+      };
+
+      const MOCK_BANNER_ADS = [
+        'FocusFlow Timer — Deep Work App',
+        'MindSpark — 5-Min Daily Logic',
+        'ZenNoise — Offline Study Sounds'
+      ];
+
+      // Ascending C-Major pentatonic frequencies for pleasant tap chimes
+      const PENTATONIC_NOTES = [
+        261.63, 293.66, 329.63, 392.00, 440.00,
+        523.25, 587.33, 659.25, 783.99, 880.00,
+        1046.50, 1174.66, 1318.51, 1567.98, 1760.00
+      ];
+
+      /* =========================================
+         STATE
+         ========================================= */
+      const state = {
+        level: START_NUMBERS,
+        lives: MAX_LIVES,
+        nextExpected: 1,
+        highestCleared: 0,
+        gamesPlayed: 0,
+        isConcealed: false,
+        isLocked: false,
+        reviveUsed: false,
+        soundEnabled: true,
+        adFree: false,
+        timerMode: false,
+        timerRafId: null,
+        timerDurationMs: 0,
+        timerRemainingMs: 0,
+        timerLastTick: 0,
+        timerPaused: false,
+        bestScore: 0,
+        streak: 0,
+        boardMap: new Map() // cellIndex -> numberValue
+      };
+
+      /* =========================================
+         DOM REFERENCES
+         ========================================= */
+      const screens = {
+        start: document.getElementById('screen-start'),
+        game: document.getElementById('screen-game'),
+        report: document.getElementById('screen-report')
+      };
+
+      const el = {
+        startBest: document.getElementById('start-best-score'),
+        startStreak: document.getElementById('start-streak'),
+        btnModeClassic: document.getElementById('btn-mode-classic'),
+        btnModeTimed: document.getElementById('btn-mode-timed'),
+        btnStart: document.getElementById('btn-start'),
+
+        hudLevelText: document.getElementById('hud-level-text'),
+        hudLives: document.getElementById('hud-lives'),
+        gameStatus: document.getElementById('game-status'),
+        timerBarWrap: document.getElementById('timer-bar-wrap'),
+        timerBarFill: document.getElementById('timer-bar-fill'),
+        timerText: document.getElementById('timer-text'),
+        board: document.getElementById('board'),
+        levelToast: document.getElementById('level-toast'),
+        levelToastText: document.getElementById('level-toast-text'),
+
+        reportModeBadge: document.getElementById('report-mode-badge'),
+        reportScore: document.getElementById('report-score'),
+        newRecordBadge: document.getElementById('new-record-badge'),
+        reportRank: document.getElementById('report-rank'),
+        reportPercentile: document.getElementById('report-percentile'),
+        reportBest: document.getElementById('report-best'),
+        reportAge: document.getElementById('report-age'),
+        reportStreak: document.getElementById('report-streak'),
+        reportNote: document.getElementById('report-note'),
+        btnRevive: document.getElementById('btn-revive'),
+        btnReviveLabel: document.getElementById('btn-revive-label'),
+        btnPlayAgain: document.getElementById('btn-play-again'),
+        btnHome: document.getElementById('btn-home'),
+
+        adBanner: document.getElementById('ad-banner'),
+        adBannerTitle: document.getElementById('ad-banner-title'),
+        btnBannerRemove: document.getElementById('btn-banner-remove'),
+
+        settingsModal: document.getElementById('settings-modal'),
+        btnCloseSettings: document.getElementById('btn-close-settings'),
+        toggleSound: document.getElementById('toggle-sound'),
+        toggleTimer: document.getElementById('toggle-timer'),
+        toggleAdFree: document.getElementById('toggle-adfree'),
+        modeToggleLabel: document.getElementById('mode-toggle-label'),
+        modeToggleDesc: document.getElementById('mode-toggle-desc'),
+        upgradeBox: document.getElementById('upgrade-box'),
+        upgradeTitle: document.getElementById('upgrade-title'),
+        upgradePerks: document.getElementById('upgrade-perks'),
+        btnPurchasePro: document.getElementById('btn-purchase-pro'),
+        purchaseToast: document.getElementById('purchase-toast'),
+
+        interstitialOverlay: document.getElementById('interstitial-overlay'),
+        interstitialProgress: document.getElementById('interstitial-progress'),
+        btnCloseInterstitial: document.getElementById('btn-close-interstitial'),
+
+        adOverlay: document.getElementById('ad-overlay'),
+        adProgressFill: document.getElementById('ad-progress-fill'),
+        adCountdown: document.getElementById('ad-countdown')
+      };
+
+      /* =========================================
+         WEB AUDIO API SYNTHESIZER (100% OFFLINE)
+         ========================================= */
+      let audioCtx = null;
+
+      function ensureAudioContext() {
+        if (!state.soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+              audioCtx = new AudioContextClass();
+            }
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playChime(stepIndex) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const freq = PENTATONIC_NOTES[Math.min(stepIndex, PENTATONIC_NOTES.length - 1)];
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } catch (err) { /* Ignore audio errors gracefully */ }
+      }
+
+      function playLevelUpChord() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const chord = [523.25, 659.25, 783.99, 1046.50];
+          chord.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const start = now + idx * 0.055;
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.14, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.38);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.4);
+          });
+        } catch (err) { /* Ignore */ }
+      }
+
+      function playErrorThud() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.22);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.24, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        } catch (err) { /* Ignore */ }
+      }
+
+      /* =========================================
+         LOCAL STORAGE & STREAK MANAGEMENT
+         ========================================= */
+      function getLocalDateKey(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function loadPersistedData() {
+        try {
+          const savedBest = parseInt(localStorage.getItem(STORAGE_KEYS.BEST), 10);
+          state.bestScore = Number.isFinite(savedBest) ? savedBest : 0;
+
+          const savedSound = localStorage.getItem(STORAGE_KEYS.SOUND);
+          state.soundEnabled = savedSound === null ? true : savedSound === 'true';
+
+          const savedAdFree = localStorage.getItem(STORAGE_KEYS.AD_FREE);
+          state.adFree = savedAdFree === 'true';
+
+          const savedTimerMode = localStorage.getItem(STORAGE_KEYS.TIMER_MODE);
+          state.timerMode = savedTimerMode === 'true';
+
+          const savedStreak = parseInt(localStorage.getItem(STORAGE_KEYS.STREAK), 10);
+          const lastDate = localStorage.getItem(STORAGE_KEYS.LAST_DATE);
+          const today = getLocalDateKey(0);
+          const yesterday = getLocalDateKey(-1);
+
+          if (lastDate === today || lastDate === yesterday) {
+            state.streak = Number.isFinite(savedStreak) ? savedStreak : 0;
+          } else {
+            state.streak = 0;
+          }
+        } catch (err) {
+          state.bestScore = 0;
+          state.streak = 0;
+          state.soundEnabled = true;
+          state.adFree = false;
+          state.timerMode = false;
+        }
+      }
+
+      function recordDailyPlay() {
+        try {
+          const today = getLocalDateKey(0);
+          const yesterday = getLocalDateKey(-1);
+          const lastDate = localStorage.getItem(STORAGE_KEYS.LAST_DATE);
+
+          if (lastDate !== today) {
+            if (lastDate === yesterday) {
+              state.streak = (parseInt(localStorage.getItem(STORAGE_KEYS.STREAK), 10) || 0) + 1;
+            } else {
+              state.streak = 1;
+            }
+            localStorage.setItem(STORAGE_KEYS.STREAK, String(state.streak));
+            localStorage.setItem(STORAGE_KEYS.LAST_DATE, today);
+          }
+        } catch (err) { /* Ignore storage quota/privacy errors */ }
+      }
+
+      function saveBestScore(score) {
+        let isNewRecord = false;
+        if (score > state.bestScore) {
+          state.bestScore = score;
+          isNewRecord = true;
+          try {
+            localStorage.setItem(STORAGE_KEYS.BEST, String(score));
+          } catch (err) { /* Ignore */ }
+        }
+        return isNewRecord;
+      }
+
+      /* =========================================
+         SCREEN, HUD & SETTINGS HELPERS
+         ========================================= */
+      function showScreen(name) {
+        Object.keys(screens).forEach((key) => {
+          screens[key].classList.toggle('active', key === name);
+        });
+      }
+
+      function updateStartStats() {
+        el.startBest.textContent = String(state.bestScore);
+        el.startStreak.textContent = String(state.streak);
+      }
+
+      function updateHUD() {
+        el.hudLevelText.textContent = `Level: ${state.level} Numbers`;
+        renderLives();
+      }
+
+      function renderLives() {
+        el.hudLives.innerHTML = '';
+        for (let i = 0; i < MAX_LIVES; i++) {
+          const isLost = i >= state.lives;
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('fill', 'currentColor');
+          svg.setAttribute('aria-hidden', 'true');
+          svg.classList.add('life-heart');
+          if (isLost) svg.classList.add('lost');
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute(
+            'd',
+            'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
+          );
+          svg.appendChild(path);
+          el.hudLives.appendChild(svg);
+        }
+      }
+
+      function setSoundEnabled(enabled) {
+        state.soundEnabled = Boolean(enabled);
+        try {
+          localStorage.setItem(STORAGE_KEYS.SOUND, String(state.soundEnabled));
+        } catch (err) { /* Ignore */ }
+        el.toggleSound.checked = state.soundEnabled;
+        if (state.soundEnabled) {
+          playChime(2);
+        }
+      }
+
+      function setAdFreeMode(enabled, showUnlockToast = false) {
+        state.adFree = Boolean(enabled);
+        try {
+          localStorage.setItem(STORAGE_KEYS.AD_FREE, String(state.adFree));
+        } catch (err) { /* Ignore */ }
+        syncMonetizationUI(showUnlockToast);
+      }
+
+      function setTimerMode(enabled) {
+        state.timerMode = Boolean(enabled);
+        try {
+          localStorage.setItem(STORAGE_KEYS.TIMER_MODE, String(state.timerMode));
+        } catch (err) { /* Ignore */ }
+        syncTimerModeUI();
+
+        // If toggled while actively on the gameplay screen, update timer visibility cleanly
+        if (screens.game.classList.contains('active')) {
+          if (!state.timerMode) {
+            stopRoundTimer();
+            el.timerBarWrap.classList.remove('active');
+          } else if (!state.isLocked) {
+            startRoundTimer();
+            if (el.settingsModal.classList.contains('active')) {
+              pauseRoundTimer();
+            }
+          }
+        }
+      }
+
+      function syncTimerModeUI() {
+        el.toggleTimer.checked = state.timerMode;
+        el.btnModeClassic.classList.toggle('active', !state.timerMode);
+        el.btnModeClassic.setAttribute('aria-pressed', String(!state.timerMode));
+        el.btnModeTimed.classList.toggle('active', state.timerMode);
+        el.btnModeTimed.setAttribute('aria-pressed', String(state.timerMode));
+      }
+
+      function syncMonetizationUI(showUnlockToast = false) {
+        // 1. Bottom Banner Ad visibility
+        el.adBanner.classList.toggle('hidden-pro', state.adFree);
+
+        // 2. Header Plan Pills (Remove Ads vs PRO badge)
+        document.querySelectorAll('.js-plan-pill').forEach((pill) => {
+          pill.classList.toggle('is-pro', state.adFree);
+          pill.classList.toggle('is-free', !state.adFree);
+          if (state.adFree) {
+            pill.innerHTML = `
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+              </svg>
+              PRO`;
+          } else {
+            pill.textContent = 'Remove Ads';
+          }
+        });
+
+        // 3. Settings Modal state
+        el.toggleAdFree.checked = state.adFree;
+        el.modeToggleLabel.textContent = state.adFree ? 'Ad-Free (Pro)' : 'Show Ads (Free)';
+        el.modeToggleDesc.textContent = state.adFree
+          ? 'All banners & interstitials disabled'
+          : 'Switch to test Ad-Free (Pro) mode';
+
+        el.upgradeBox.classList.toggle('is-pro-unlocked', state.adFree);
+        if (state.adFree) {
+          el.upgradeTitle.innerHTML = `
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="#059669" aria-hidden="true">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </svg>
+            <span>Ad-Free Pro Active</span>`;
+          el.upgradePerks.innerHTML = `
+            <li>• Full-height memory grid unlocked</li>
+            <li>• Zero interstitial or banner ads</li>
+            <li>• Instant Pro revives enabled</li>`;
+          el.btnPurchasePro.style.display = 'none';
+        } else {
+          el.upgradeTitle.innerHTML = `
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="#D97706" aria-hidden="true">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+            </svg>
+            <span>Upgrade to Ad-Free Pro</span>`;
+          el.upgradePerks.innerHTML = `
+            <li>• Zero bottom banner — larger memory grid</li>
+            <li>• No interstitial ads between games</li>
+            <li>• Instant Pro revives with zero ad wait</li>`;
+          el.btnPurchasePro.style.display = 'inline-flex';
+          el.btnPurchasePro.disabled = false;
+          el.btnPurchasePro.textContent = 'Remove Ads Forever — $2.99';
+        }
+
+        el.purchaseToast.classList.toggle('visible', showUnlockToast && state.adFree);
+
+        // 4. Revive button styling on Report Screen
+        updateReviveButtonUI();
+      }
+
+      function updateReviveButtonUI() {
+        if (state.adFree) {
+          el.btnRevive.classList.remove('btn-reward');
+          el.btnRevive.classList.add('btn-pro-revive');
+          el.btnReviveLabel.textContent = 'Second Chance (Instant Pro)';
+        } else {
+          el.btnRevive.classList.remove('btn-pro-revive');
+          el.btnRevive.classList.add('btn-reward');
+          el.btnReviveLabel.textContent = 'Second Chance (Watch Ad)';
+        }
+      }
+
+      function openSettingsModal() {
+        pauseRoundTimer();
+        el.purchaseToast.classList.remove('visible');
+        el.toggleSound.checked = state.soundEnabled;
+        syncTimerModeUI();
+        syncMonetizationUI(false);
+        el.settingsModal.classList.add('active');
+      }
+
+      function closeSettingsModal() {
+        el.settingsModal.classList.remove('active');
+        resumeRoundTimer();
+      }
+
+      function simulateGooglePlayPurchase() {
+        if (state.adFree) return;
+        el.btnPurchasePro.disabled = true;
+        el.btnPurchasePro.textContent = 'Processing Google Play...';
+
+        setTimeout(() => {
+          playLevelUpChord();
+          setAdFreeMode(true, true);
+        }, 800);
+      }
+
+      /* =========================================
+         ROUND COUNTDOWN TIMER (TIMED MODE)
+         ========================================= */
+      function getRoundTimeMs(level) {
+        // Dynamic countdown: 2.0s base + 1.0s per number (e.g., 4 nums = 6.0s, 8 nums = 10.0s)
+        return (2.0 + level * 1.0) * 1000;
+      }
+
+      function updateTimerVisuals() {
+        const ratio = Math.max(0, state.timerRemainingMs / state.timerDurationMs);
+        const seconds = Math.max(0, state.timerRemainingMs / 1000);
+        el.timerBarFill.style.width = `${ratio * 100}%`;
+        el.timerText.textContent = `${seconds.toFixed(1)}s`;
+
+        el.timerBarFill.classList.toggle('warn', ratio <= 0.4 && ratio > 0.2);
+        el.timerBarFill.classList.toggle('danger', ratio <= 0.2);
+        el.timerText.classList.toggle('danger', ratio <= 0.2);
+      }
+
+      function stopRoundTimer() {
+        if (state.timerRafId !== null) {
+          cancelAnimationFrame(state.timerRafId);
+          state.timerRafId = null;
+        }
+        state.timerPaused = false;
+      }
+
+      function pauseRoundTimer() {
+        if (state.timerRafId !== null) {
+          cancelAnimationFrame(state.timerRafId);
+          state.timerRafId = null;
+          state.timerPaused = true;
+        }
+      }
+
+      function resumeRoundTimer() {
+        if (
+          state.timerPaused &&
+          state.timerMode &&
+          !state.isLocked &&
+          screens.game.classList.contains('active')
+        ) {
+          state.timerPaused = false;
+          state.timerLastTick = performance.now();
+          state.timerRafId = requestAnimationFrame(tickRoundTimer);
+        }
+      }
+
+      function tickRoundTimer(now) {
+        if (state.isLocked || !state.timerMode) {
+          stopRoundTimer();
+          return;
+        }
+        const delta = now - state.timerLastTick;
+        state.timerLastTick = now;
+        state.timerRemainingMs = Math.max(0, state.timerRemainingMs - delta);
+        updateTimerVisuals();
+
+        if (state.timerRemainingMs <= 0) {
+          stopRoundTimer();
+          handleTimeout();
+        } else {
+          state.timerRafId = requestAnimationFrame(tickRoundTimer);
+        }
+      }
+
+      function startRoundTimer() {
+        stopRoundTimer();
+        if (!state.timerMode) {
+          el.timerBarWrap.classList.remove('active');
+          return;
+        }
+        state.timerDurationMs = getRoundTimeMs(state.level);
+        state.timerRemainingMs = state.timerDurationMs;
+        state.timerLastTick = performance.now();
+        el.timerBarWrap.classList.add('active');
+        updateTimerVisuals();
+        state.timerRafId = requestAnimationFrame(tickRoundTimer);
+      }
+
+      function handleTimeout() {
+        if (state.isLocked) return;
+        state.isLocked = true;
+        playErrorThud();
+
+        // Reveal all remaining un-cleared tiles
+        const remainingTiles = el.board.querySelectorAll('.tile.hidden, .tile.number');
+        remainingTiles.forEach((tile) => {
+          tile.classList.remove('hidden', 'number');
+          tile.classList.add('reveal');
+        });
+
+        state.lives -= 1;
+        renderLives();
+        el.gameStatus.textContent = "Time's up! Look closely";
+
+        setTimeout(() => {
+          if (state.lives > 0) {
+            setupRound();
+          } else {
+            showCognitiveReport();
+          }
+        }, 1200);
+      }
+
+      /* =========================================
+         GAMEPLAY ENGINE
+         ========================================= */
+      function startNewGame() {
+        ensureAudioContext();
+        recordDailyPlay();
+        state.level = START_NUMBERS;
+        state.lives = MAX_LIVES;
+        state.highestCleared = 0;
+        state.reviveUsed = false;
+        // Rotate mock banner copy each run
+        el.adBannerTitle.textContent = MOCK_BANNER_ADS[state.gamesPlayed % MOCK_BANNER_ADS.length];
+        showScreen('game');
+        setupRound();
+      }
+
+      function setupRound() {
+        state.nextExpected = 1;
+        state.isConcealed = false;
+        state.isLocked = false;
+        state.boardMap.clear();
+
+        updateHUD();
+        el.gameStatus.textContent = 'Memorize positions, then tap 1';
+
+        // Pick unique random cell positions for numbers 1..state.level
+        const indices = Array.from({ length: GRID_SIZE }, (_, i) => i);
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+
+        for (let num = 1; num <= state.level; num++) {
+          state.boardMap.set(indices[num - 1], num);
+        }
+
+        renderBoard();
+        startRoundTimer();
+      }
+
+      function renderBoard() {
+        el.board.innerHTML = '';
+        for (let i = 0; i < GRID_SIZE; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.index = String(i);
+
+          if (state.boardMap.has(i)) {
+            const num = state.boardMap.get(i);
+            btn.className = 'tile number';
+            btn.textContent = String(num);
+            btn.setAttribute('aria-label', `Number ${num}`);
+            btn.addEventListener('click', () => handleTileClick(i, btn));
+          } else {
+            btn.className = 'tile empty';
+            btn.disabled = true;
+            btn.tabIndex = -1;
+          }
+
+          el.board.appendChild(btn);
+        }
+      }
+
+      function concealRemainingTiles() {
+        state.isConcealed = true;
+        const tiles = el.board.querySelectorAll('.tile.number');
+        tiles.forEach((tile) => {
+          tile.classList.remove('number');
+          tile.classList.add('hidden');
+        });
+      }
+
+      function showLevelToast(message) {
+        el.levelToastText.textContent = message;
+        el.levelToast.classList.add('show');
+        setTimeout(() => {
+          el.levelToast.classList.remove('show');
+        }, 700);
+      }
+
+      function handleTileClick(cellIndex, tileEl) {
+        if (state.isLocked) return;
+        const value = state.boardMap.get(cellIndex);
+        if (value === undefined) return;
+
+        if (value === state.nextExpected) {
+          // Correct tap
+          playChime(state.nextExpected - 1);
+          tileEl.classList.remove('number', 'hidden');
+          tileEl.classList.add('cleared');
+          tileEl.disabled = true;
+
+          // After tapping 1, conceal all remaining numbers
+          if (state.nextExpected === 1 && state.level > 1) {
+            concealRemainingTiles();
+            el.gameStatus.textContent = 'Tap remaining tiles in ascending order';
+          }
+
+          state.nextExpected += 1;
+
+          // Check if entire level is cleared
+          if (state.nextExpected > state.level) {
+            handleRoundCleared();
+          }
+        } else {
+          handleMistake(tileEl);
+        }
+      }
+
+      function handleRoundCleared() {
+        stopRoundTimer();
+        state.isLocked = true;
+        state.highestCleared = Math.max(state.highestCleared, state.level);
+        playLevelUpChord();
+
+        if (state.level >= MAX_NUMBERS) {
+          el.gameStatus.textContent = 'Maximum level conquered!';
+          showLevelToast('Perfect Run!');
+          setTimeout(() => {
+            showCognitiveReport();
+          }, 950);
+        } else {
+          state.level += 1;
+          el.gameStatus.textContent = 'Cleared! Adding +1 number...';
+          showLevelToast(`Level ${state.level}`);
+          setTimeout(() => {
+            setupRound();
+          }, 850);
+        }
+      }
+
+      function handleMistake(wrongTileEl) {
+        stopRoundTimer();
+        state.isLocked = true;
+        playErrorThud();
+
+        // Highlight the wrong tile and reveal all remaining un-cleared tiles
+        wrongTileEl.classList.remove('number', 'hidden');
+        wrongTileEl.classList.add('error');
+
+        const remainingTiles = el.board.querySelectorAll('.tile.hidden, .tile.number');
+        remainingTiles.forEach((tile) => {
+          if (tile !== wrongTileEl) {
+            tile.classList.remove('hidden', 'number');
+            tile.classList.add('reveal');
+          }
+        });
+
+        state.lives -= 1;
+        renderLives();
+        el.gameStatus.textContent = `Missed ${state.nextExpected} — look closely`;
+
+        setTimeout(() => {
+          if (state.lives > 0) {
+            setupRound();
+          } else {
+            showCognitiveReport();
+          }
+        }, 1200);
+      }
+
+      /* =========================================
+         COGNITIVE RATING & GAME OVER REPORT
+         ========================================= */
+      function computeCognitiveProfile(score) {
+        if (score >= 12) {
+          return {
+            rank: 'Chimp-Tier Memory',
+            percentile: 'Top 0.5%',
+            age: '18 yrs',
+            note: 'Extraordinary eidetic working memory—rivaling Ayumu the famous Kyoto chimpanzee.'
+          };
+        }
+        if (score >= 10) {
+          return {
+            rank: 'Photographic Recall',
+            percentile: 'Top 3%',
+            age: '20 yrs',
+            note: 'Exceptional spatial snapshot ability. Your brain chunks visual grids effortlessly.'
+          };
+        }
+        if (score >= 8) {
+          return {
+            rank: 'Elite Recall',
+            percentile: 'Top 12%',
+            age: '23 yrs',
+            note: 'Well above the human average of 7 items. Strong executive focus under pressure.'
+          };
+        }
+        if (score >= 6) {
+          return {
+            rank: 'Sharp Mind',
+            percentile: 'Top 32%',
+            age: '27 yrs',
+            note: 'Solid visual working memory. A few daily runs will push you past the 8-number mark.'
+          };
+        }
+        if (score >= 4) {
+          return {
+            rank: 'Focused Thinker',
+            percentile: 'Top 58%',
+            age: '33 yrs',
+            note: 'Good baseline recall. Try grouping numbers into visual shapes before tapping 1.'
+          };
+        }
+        return {
+          rank: 'Warm-Up',
+          percentile: 'Getting Started',
+          age: '38 yrs',
+          note: 'Take an extra second to trace a mental path from 1 to 4 before your first tap.'
+        };
+      }
+
+      function showCognitiveReport() {
+        stopRoundTimer();
+        state.gamesPlayed += 1;
+        const isNewRecord = saveBestScore(state.highestCleared);
+        const profile = computeCognitiveProfile(state.highestCleared);
+
+        el.reportModeBadge.textContent = state.timerMode ? 'Timed Mode' : 'Classic Mode';
+        el.reportModeBadge.classList.toggle('is-timed', state.timerMode);
+        el.reportScore.textContent = String(state.highestCleared);
+        el.newRecordBadge.classList.toggle('visible', isNewRecord && state.highestCleared > 0);
+        el.reportRank.textContent = profile.rank;
+        el.reportPercentile.textContent = profile.percentile;
+        el.reportBest.textContent = String(state.bestScore);
+        el.reportAge.textContent = profile.age;
+        el.reportStreak.textContent = `${state.streak}d`;
+        el.reportNote.textContent = profile.note;
+
+        // Show once-per-run revive button if they haven't used it and lost all lives
+        const canRevive = !state.reviveUsed && state.level <= MAX_NUMBERS && state.lives <= 0;
+        el.btnRevive.style.display = canRevive ? 'inline-flex' : 'none';
+        updateReviveButtonUI();
+
+        showScreen('report');
+      }
+
+      /* =========================================
+         REVIVE & SIMULATED AD LOOPS
+         ========================================= */
+      function handleReviveClick() {
+        if (state.reviveUsed) return;
+        if (state.adFree) {
+          // Ad-Free Pro: Instant revive with zero wait
+          state.reviveUsed = true;
+          state.lives = 1;
+          showScreen('game');
+          playLevelUpChord();
+          setupRound();
+        } else {
+          triggerSimulatedAd();
+        }
+      }
+
+      function handlePlayAgainClick() {
+        // Show 3s simulated interstitial every 3rd game over in Free mode
+        if (!state.adFree && state.gamesPlayed > 0 && state.gamesPlayed % 3 === 0) {
+          triggerSimulatedInterstitial(startNewGame);
+        } else {
+          startNewGame();
+        }
+      }
+
+      function triggerSimulatedInterstitial(onComplete) {
+        el.interstitialOverlay.classList.add('active');
+        el.interstitialProgress.style.width = '0%';
+        el.btnCloseInterstitial.disabled = true;
+        el.btnCloseInterstitial.textContent = 'Close in 3s';
+
+        const durationMs = 3000;
+        const startTime = performance.now();
+
+        function tick(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / durationMs, 1);
+          el.interstitialProgress.style.width = `${progress * 100}%`;
+
+          const remainingSec = Math.ceil((durationMs - elapsed) / 1000);
+          if (progress < 1) {
+            el.btnCloseInterstitial.textContent = `Close in ${remainingSec}s`;
+            requestAnimationFrame(tick);
+          } else {
+            el.btnCloseInterstitial.disabled = false;
+            el.btnCloseInterstitial.textContent = 'Close Ad ✕';
+          }
+        }
+
+        el.btnCloseInterstitial.onclick = () => {
+          if (el.btnCloseInterstitial.disabled) return;
+          el.interstitialOverlay.classList.remove('active');
+          if (typeof onComplete === 'function') onComplete();
+        };
+
+        requestAnimationFrame(tick);
+      }
+
+      function triggerSimulatedAd() {
+        if (state.reviveUsed) return;
+        state.reviveUsed = true;
+
+        el.adOverlay.classList.add('active');
+        el.adProgressFill.style.width = '0%';
+        el.adCountdown.textContent = 'Reward in 3s';
+
+        const durationMs = 3000;
+        const startTime = performance.now();
+
+        function tick(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / durationMs, 1);
+          el.adProgressFill.style.width = `${progress * 100}%`;
+
+          const remainingSec = Math.ceil((durationMs - elapsed) / 1000);
+          el.adCountdown.textContent = remainingSec > 0 ? `Reward in ${remainingSec}s` : 'Life Restored!';
+
+          if (progress < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            setTimeout(() => {
+              el.adOverlay.classList.remove('active');
+              state.lives = 1;
+              showScreen('game');
+              playLevelUpChord();
+              setupRound();
+            }, 250);
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      /* =========================================
+         EVENT LISTENERS & INIT
+         ========================================= */
+      el.btnModeClassic.addEventListener('click', () => setTimerMode(false));
+      el.btnModeTimed.addEventListener('click', () => setTimerMode(true));
+      el.btnStart.addEventListener('click', startNewGame);
+      el.btnPlayAgain.addEventListener('click', handlePlayAgainClick);
+      el.btnRevive.addEventListener('click', handleReviveClick);
+      el.btnHome.addEventListener('click', () => {
+        stopRoundTimer();
+        updateStartStats();
+        showScreen('start');
+      });
+
+      // Settings & Monetization Controls
+      document.querySelectorAll('.js-open-settings, .js-plan-pill').forEach((btn) => {
+        btn.addEventListener('click', openSettingsModal);
+      });
+      el.btnBannerRemove.addEventListener('click', openSettingsModal);
+      el.btnCloseSettings.addEventListener('click', closeSettingsModal);
+      el.settingsModal.addEventListener('click', (e) => {
+        if (e.target === el.settingsModal) closeSettingsModal();
+      });
+
+      el.toggleSound.addEventListener('change', (e) => {
+        setSoundEnabled(e.target.checked);
+      });
+      el.toggleTimer.addEventListener('change', (e) => {
+        setTimerMode(e.target.checked);
+      });
+      el.toggleAdFree.addEventListener('change', (e) => {
+        setAdFreeMode(e.target.checked, false);
+      });
+      el.btnPurchasePro.addEventListener('click', simulateGooglePlayPurchase);
+
+      window.addEventListener('load', () => {
+        loadPersistedData();
+        updateStartStats();
+        el.toggleSound.checked = state.soundEnabled;
+        syncTimerModeUI();
+        syncMonetizationUI(false);
+      });
+    })();
+  </script>
+</body>
+</html>
