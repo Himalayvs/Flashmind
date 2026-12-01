@@ -1314,6 +1314,14 @@
     .monetization-off #upgrade-box,
     .monetization-off .row-adfree,
     .monetization-off #btn-revive { display: none !important; }
+
+    /* Pro/purchase UI is hidden in every build except the prototype */
+    .no-pro .plan-pill,
+    .no-pro #upgrade-box,
+    .no-pro .row-adfree { display: none !important; }
+    /* Native AdMob banner overlays this reserved 50px strip */
+    .admob-mode .ad-banner { background: transparent; border-top: 0; pointer-events: none; }
+    .admob-mode .ad-banner > * { visibility: hidden; }
   </style>
 </head>
 <body>
@@ -1676,6 +1684,7 @@
     </div>
   </div>
 
+  <!--ADS_BRIDGE-->
   <script>
     (function () {
       'use strict';
@@ -1692,8 +1701,21 @@
          'simulated' = prototype ads + fake purchase (testing only, NOT for the Play Store)
          'off'       = no ads, no purchase UI (safe to ship until real AdMob/Billing is wired in) */
       const MONETIZATION_MODE = 'simulated';
-      const ADS_ON = MONETIZATION_MODE === 'simulated';
+      const ADS_TESTING = true;
+      const ADS_ON = MONETIZATION_MODE !== 'off';
+      const REAL_ADS = MONETIZATION_MODE === 'admob';
+      // AdMob IDs (not secret). With ADS_TESTING = true Google's sample test ads are shown instead.
+      window.FLASH_ADS_CONFIG = {
+        testing: ADS_TESTING,
+        appId: 'ca-app-pub-8083788612248073~7389611136',
+        banner: 'ca-app-pub-8083788612248073/8074017742',
+        interstitial: 'ca-app-pub-8083788612248073/8820570310',
+        rewarded: 'ca-app-pub-8083788612248073/7431467021'
+      };
       if (!ADS_ON) document.documentElement.classList.add('monetization-off');
+      if (MONETIZATION_MODE !== 'simulated') document.documentElement.classList.add('no-pro');
+      if (REAL_ADS) document.documentElement.classList.add('admob-mode');
+      const nativeAds = () => REAL_ADS && window.FlashAds && window.FlashAds.isNative();
 
       const STORAGE_KEYS = {
         BEST: 'flashmind_best_score',
@@ -1929,7 +1951,7 @@
           state.soundEnabled = savedSound === null ? true : savedSound === 'true';
 
           const savedAdFree = localStorage.getItem(STORAGE_KEYS.AD_FREE);
-          state.adFree = savedAdFree === 'true';
+          state.adFree = MONETIZATION_MODE === 'simulated' && savedAdFree === 'true';
 
           const savedTimerMode = localStorage.getItem(STORAGE_KEYS.TIMER_MODE);
           state.timerMode = savedTimerMode === 'true';
@@ -2552,6 +2574,14 @@
       }
 
       function triggerSimulatedInterstitial(onComplete) {
+        if (nativeAds()) {
+          window.FlashAds.showInterstitial().then(() => { if (typeof onComplete === 'function') onComplete(); });
+          return;
+        }
+        runSimulatedInterstitial(onComplete);
+      }
+
+      function runSimulatedInterstitial(onComplete) {
         el.interstitialOverlay.classList.add('active');
         el.interstitialProgress.style.width = '0%';
         el.btnCloseInterstitial.disabled = true;
@@ -2585,6 +2615,17 @@
       }
 
       function triggerSimulatedAd(onReward, title, doneText) {
+        if (nativeAds()) {
+          window.FlashAds.showRewarded().then((earned) => {
+            if (earned) { if (typeof onReward === 'function') onReward(); }
+            else toast('No ad available right now. Please try again in a moment.');
+          });
+          return;
+        }
+        runSimulatedRewardedAd(onReward, title, doneText);
+      }
+
+      function runSimulatedRewardedAd(onReward, title, doneText) {
         x.adTitle.textContent = title || 'Reward incoming...';
         el.adOverlay.classList.add('active');
         el.adProgressFill.style.width = '0%';
@@ -3215,6 +3256,7 @@
         syncMonetizationUI(false);
         refreshEconomyUI();
         maybeAutoGift();
+        if (nativeAds()) window.FlashAds.showBanner();
       });
     })();
   </script>

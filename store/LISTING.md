@@ -15,7 +15,8 @@ FEATURES
 • Hints when you're stuck: Peek reveals the next tile, Flash reveals them all
 • Earn coins every round, then unlock themes: Midnight, Forest, Sunset
 • 11 trophies, player levels and a streak counter
-• Works fully offline. No account needed. No data collected.
+• No account needed. Your progress is stored on your device.
+• Contains ads. Optional rewarded videos give you extra hints and a second chance.
 
 Quick sessions, easy to learn, hard to put down. How far can you get?
 
@@ -24,9 +25,10 @@ FlashMind is a game for fun and casual brain training, not a medical or IQ test.
 ## Console answers
 - **Category:** Games > Puzzle (or Educational/Trivia). **Tags:** memory, brain training, puzzle.
 - **Privacy policy URL:** host `privacy-policy.html` (GitHub Pages), then paste its URL. Contact email is already set in it.
-- **Data safety:** No data collected, no data shared. (Re-answer if you add AdMob.)
-- **Ads:** "Contains ads" = No for the release build (MONETIZATION_MODE 'off').
-- **In-app purchases:** None in the release build.
-- **Target audience:** 13+ (avoids the Families/children policy requirements).
+- **Data safety:** Yes, collects/shares data through the Google AdMob SDK. See PLAYSTORE-GUIDE.md, section "Ads: Data safety answers".
+- **Ads:** "Contains ads" = **Yes** (Google AdMob).
+- **In-app purchases:** None.
+- **Target audience:** 16-17 and 18+ only (not for children).
+- **Advertising ID declaration:** Yes, used for advertising.
 - **Content rating:** answer the questionnaire honestly (no violence, etc.). Expect Everyone.
 - **Graphics:** `store/play-icon-512.png`, `store/feature-graphic-1024x500.png`, phone screenshots in `store/screenshots/` (1080x1920).

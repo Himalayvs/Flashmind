@@ -3,3 +3,6 @@ www/
 *.keystore
 *.jks
 local.properties
+android/.kotlin/
+android/app/build/
+android/build/

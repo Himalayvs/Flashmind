@@ -4,4 +4,5 @@
     <string name="title_activity_main">FlashMind</string>
     <string name="package_name">com.flashmind.memorytrainer</string>
     <string name="custom_url_scheme">com.flashmind.memorytrainer</string>
+    <string name="admob_app_id">ca-app-pub-8083788612248073~7389611136</string>
 </resources>

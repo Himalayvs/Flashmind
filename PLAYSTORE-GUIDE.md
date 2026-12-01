@@ -116,3 +116,34 @@ New personal accounts must run a **closed test** before going to production: at 
 - "JDK not found": Android Studio > Settings > Build Tools > Gradle > Gradle JDK > choose the bundled "jbr".
 - Phone not listed: try another USB cable/port, make sure USB debugging is on, set USB mode to File transfer.
 - App name/package change: do it BEFORE the first upload (see README).
+
+
+## Ads (AdMob)
+
+### Test build vs real build
+- `npm run android` builds with Google's TEST ads. Use it for all testing. You can tap these safely.
+- `npm run release` builds with your REAL ads. Use it ONLY for the file you upload to Google Play.
+- Never tap real ads on your own device. AdMob can permanently ban your account.
+
+### AdMob console to-do
+1. **Payments:** finish your payment profile (the pink banner).
+2. **Privacy & messaging:** create a **GDPR** message (EEA/UK consent) and publish it. Without it, ads may not serve in Europe.
+3. **Apps > FlashMind:** after the app is live on Google Play, click **Link app to store listing** so earnings and checks work.
+4. New ad units can take up to an hour or so to start serving real ads. A new account can take a day or two.
+
+### Play Console declarations for the ads build
+1. **App content > Ads:** **Yes, my app contains ads**.
+2. **App content > Advertising ID:** the app **uses** the advertising ID, purpose **Advertising or marketing**.
+3. **App content > Target audience:** only **16-17** and **18 and over**.
+4. **App content > Data safety:** see next section.
+
+### Ads: Data safety answers
+Choose **Yes** (the app collects or shares data). Then, for the Google AdMob SDK, declare these (check Google's own page "Google Mobile Ads SDK data disclosure for Play" if a screen differs):
+- **Location > Approximate location:** collected and shared. Purposes: Advertising or marketing, Analytics, Fraud prevention.
+- **App activity > App interactions:** collected and shared. Purposes: Advertising or marketing, Analytics.
+- **App info and performance > Crash logs and Diagnostics:** collected and shared. Purposes: Analytics.
+- **Device or other IDs > Device or other IDs:** collected and shared. Purposes: Advertising or marketing, Analytics, Fraud prevention.
+- **Is all of the user data collected by your app encrypted in transit?** Yes.
+- **Do you provide a way for users to request data deletion?** No (the app has no accounts or server data).
+- Data is **not optional** to share (it is part of showing ads), and you collect nothing yourself.
+Then open **Privacy policy** and make sure it is `https://himalayvs.github.io/Flashmind/privacy-policy.html` (updated for ads).

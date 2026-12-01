@@ -5,15 +5,19 @@
   "description": "FlashMind: Memory Trainer",
   "scripts": {
     "build:web": "node scripts/build-web.js",
+    "build:release": "node scripts/build-web.js --real-ads",
     "sync": "npm run build:web && cap sync android",
-    "android": "npm run sync && cap open android"
+    "android": "npm run sync && cap open android",
+    "release": "npm run build:release && cap sync android && cap open android"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.3"
   },
   "devDependencies": {
     "@capacitor/android": "^8.6.3",
-    "@capacitor/cli": "^8.6.3"
+    "@capacitor/cli": "^8.6.3",
+    "esbuild": "^0.28.2"
   }
 }
