@@ -12,6 +12,15 @@ import { Capacitor } from '@capacitor/core';
 const cfg = () => window.FLASH_ADS_CONFIG || {};
 const isNative = () => Capacitor.isNativePlatform();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const withTimeout = (promise, ms, label) =>
+  Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(label + ' timed out')), ms))]);
+
+let lastError = '';
+function fail(where, e) {
+  const detail = e && (e.message || e.errorMessage || (typeof e === 'string' ? e : JSON.stringify(e)));
+  lastError = where + ': ' + (detail || 'unknown error');
+  try { console.error('FlashAds ' + lastError); } catch (x) { /* ignore */ }
+}
 
 let initPromise = null;
 let canRequestAds = true;
@@ -22,16 +31,19 @@ function init() {
   initPromise = (async () => {
     try {
       // EU/UK consent (Google UMP). Shown only where required.
-      let info = await AdMob.requestConsentInfo();
+      let info = await withTimeout(AdMob.requestConsentInfo(), 8000, 'consent check');
       if (info.status === AdmobConsentStatus.REQUIRED && info.isConsentFormAvailable) {
         info = await AdMob.showConsentForm();
       }
       canRequestAds = info.canRequestAds !== false;
-    } catch (e) { /* no consent form configured: continue */ }
+    } catch (e) { fail('consent', e); /* continue without consent info */ }
     try {
-      await AdMob.initialize({ initializeForTesting: !!cfg().testing });
+      await withTimeout(AdMob.initialize({ initializeForTesting: !!cfg().testing }), 15000, 'AdMob initialize');
+      if (!canRequestAds) fail('consent', 'ads not allowed (consent)');
       return canRequestAds;
     } catch (e) {
+      fail('initialize', e);
+      initPromise = null; // allow a retry next time
       return false;
     }
   })();
@@ -49,7 +61,7 @@ async function showBanner() {
       isTesting: !!cfg().testing
     });
     return true;
-  } catch (e) { return false; }
+  } catch (e) { fail('banner', e); return false; }
 }
 
 async function hideBanner() {
@@ -65,10 +77,11 @@ async function showInterstitial() {
       AdMob.addListener(InterstitialAdPluginEvents.Dismissed, () => resolve(true)).then((h) => handles.push(h));
       AdMob.addListener(InterstitialAdPluginEvents.FailedToShow, () => resolve(false)).then((h) => handles.push(h));
     });
-    await AdMob.prepareInterstitial({ adId: cfg().interstitial, isTesting: !!cfg().testing });
+    await withTimeout(AdMob.prepareInterstitial({ adId: cfg().interstitial, isTesting: !!cfg().testing }), 15000, 'interstitial load');
     await AdMob.showInterstitial();
     return await Promise.race([closed, sleep(120000).then(() => false)]);
   } catch (e) {
+    fail('interstitial', e);
     return false;
   } finally {
     handles.forEach((h) => { try { h.remove(); } catch (e) { /* ignore */ } });
@@ -86,15 +99,16 @@ async function showRewarded() {
       AdMob.addListener(RewardAdPluginEvents.Dismissed, () => resolve()).then((h) => handles.push(h));
       AdMob.addListener(RewardAdPluginEvents.FailedToShow, () => resolve()).then((h) => handles.push(h));
     });
-    await AdMob.prepareRewardVideoAd({ adId: cfg().rewarded, isTesting: !!cfg().testing });
+    await withTimeout(AdMob.prepareRewardVideoAd({ adId: cfg().rewarded, isTesting: !!cfg().testing }), 20000, 'rewarded load');
     AdMob.showRewardVideoAd().then(() => { rewarded = true; }).catch(() => {});
     await Promise.race([closed, sleep(180000)]);
     return rewarded;
   } catch (e) {
+    fail('rewarded', e);
     return false;
   } finally {
     handles.forEach((h) => { try { h.remove(); } catch (e) { /* ignore */ } });
   }
 }
 
-window.FlashAds = { isNative, init, showBanner, hideBanner, showInterstitial, showRewarded };
+window.FlashAds = { isNative, init, showBanner, hideBanner, showInterstitial, showRewarded, getLastError: () => lastError };

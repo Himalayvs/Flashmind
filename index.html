@@ -2618,7 +2618,11 @@
         if (nativeAds()) {
           window.FlashAds.showRewarded().then((earned) => {
             if (earned) { if (typeof onReward === 'function') onReward(); }
-            else toast('No ad available right now. Please try again in a moment.');
+            else {
+              toast('No ad available right now. Please try again in a moment.');
+              // Test builds only: show the exact reason so problems can be diagnosed
+              if (ADS_TESTING && window.FlashAds.getLastError) alert('Ad problem (test build): ' + (window.FlashAds.getLastError() || 'ad was closed before finishing, or no reason reported'));
+            }
           });
           return;
         }
@@ -3256,7 +3260,11 @@
         syncMonetizationUI(false);
         refreshEconomyUI();
         maybeAutoGift();
-        if (nativeAds()) window.FlashAds.showBanner();
+        if (nativeAds()) {
+          window.FlashAds.showBanner().then((shown) => {
+            if (!shown && ADS_TESTING && window.FlashAds.getLastError) alert('Banner problem (test build): ' + (window.FlashAds.getLastError() || 'no reason reported'));
+          });
+        }
       });
     })();
   </script>
